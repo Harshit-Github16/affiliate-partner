@@ -5,7 +5,6 @@ import {
   BarChart3,
   Building2,
   ClipboardList,
-  KeyRound,
   LayoutDashboard,
   Percent,
   ShieldAlert,
@@ -24,7 +23,6 @@ const ADMIN_NAV = [
   { href: '/admin/commissions', label: 'Commissions', icon: Percent },
   { href: '/admin/payouts', label: 'Payouts', icon: Wallet },
   { href: '/admin/reports', label: 'Reports', icon: BarChart3 },
-  { href: '/admin/integrations', label: 'Integrations', icon: KeyRound },
 ];
 
 export default function SuperAdminLayout({ children }) {

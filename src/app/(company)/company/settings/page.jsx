@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/api-client';
+import { COMPANY_CATEGORIES } from '@/lib/constants';
 import { useToast } from '@/components/providers/AppProviders';
 import { Button, Card, Input, Select } from '@/components/ui';
 
@@ -81,11 +82,20 @@ export default function CompanySettingsPage() {
               value={form.website}
               onChange={(e) => setForm((s) => ({ ...s, website: e.target.value }))}
             />
-            <Input
-              label="Category"
+            <Select
+              label="Business Category"
               value={form.category}
               onChange={(e) => setForm((s) => ({ ...s, category: e.target.value }))}
-            />
+            >
+              {!COMPANY_CATEGORIES.includes(form.category) && form.category && (
+                <option value={form.category}>{form.category}</option>
+              )}
+              {COMPANY_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </Select>
             <Input
               label="Default Currency"
               value={form.defaultCurrency}

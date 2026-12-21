@@ -8,10 +8,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Check, Copy, Plus } from 'lucide-react';
 import { apiRequest } from '@/lib/api-client';
+import { COMPANY_CATEGORIES } from '@/lib/constants';
 import { useToast } from '@/components/providers/AppProviders';
 import { formatCurrencyMinor, formatDate } from '@/utils/format';
 import DataTable from '@/components/tables/DataTable';
-import { Button, Input, Modal, StatusBadge } from '@/components/ui';
+import { Button, Input, Modal, Select, StatusBadge } from '@/components/ui';
 
 const createSchema = z.object({
   name: z.string().min(2, 'Company name required'),
@@ -294,7 +295,17 @@ export default function AdminCompaniesPage() {
               <Input label="Business Email" error={errors.businessEmail?.message} {...register('businessEmail')} />
               <Input label="Contact Person" error={errors.contactPerson?.message} {...register('contactPerson')} />
               <Input label="Mobile Number" error={errors.mobile?.message} {...register('mobile')} />
-              <Input label="Business Category" error={errors.category?.message} {...register('category')} />
+              <Select
+                label="Business Category"
+                error={errors.category?.message}
+                {...register('category')}
+              >
+                {COMPANY_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </Select>
             </div>
 
             <label className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">

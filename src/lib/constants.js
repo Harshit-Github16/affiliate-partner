@@ -99,3 +99,16 @@ export const PARTNER_CATEGORIES = [
   'Tech & Reviews',
   'Other',
 ];
+
+export const COMPANY_CATEGORIES = [
+  'SaaS',
+  'FinTech & Trading',
+  'Wealth & Investing',
+  'EdTech & Upskilling',
+  'Developer Tools',
+  'E-commerce & D2C',
+  'Marketing & Analytics',
+  'B2B Software',
+  'Healthcare',
+  'Other',
+];
