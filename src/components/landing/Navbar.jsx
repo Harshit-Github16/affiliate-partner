@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { href: '#developers', label: 'SDK & S2S' },
   { href: '#companies', label: 'Programs' },
   { href: '#for-companies', label: 'For Companies' },
+  { href: '#pricing', label: 'Pricing' },
   { href: '#faq', label: 'FAQ' },
 ];
 

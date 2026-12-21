@@ -7,6 +7,7 @@ import DeveloperArchitectureSection from '@/components/landing/DeveloperArchitec
 import LandingShowcase from '@/components/landing/LandingShowcase';
 import StepsToEnrollSection from '@/components/landing/StepsToEnrollSection';
 import CompanyOnboardingSection from '@/components/landing/CompanyOnboardingSection';
+import PricingSection from '@/components/landing/PricingSection';
 import FaqSection from '@/components/landing/FaqSection';
 import ContactSection from '@/components/landing/ContactSection';
 import Footer from '@/components/landing/Footer';
@@ -22,6 +23,7 @@ export default function HomePage() {
       <DeveloperArchitectureSection />
       <LandingShowcase />
       <StepsToEnrollSection />
+      <PricingSection />
       <CompanyOnboardingSection />
       <FaqSection />
       <ContactSection />

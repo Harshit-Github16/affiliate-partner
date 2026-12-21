@@ -20,6 +20,7 @@ export default function Footer() {
               <li><a href="#estimator" className="hover:text-white">Commission Simulator</a></li>
               <li><a href="#developers" className="hover:text-white">SDK &amp; S2S Webhooks</a></li>
               <li><a href="#companies" className="hover:text-white">Public Programs</a></li>
+              <li><a href="#pricing" className="hover:text-white">Pricing</a></li>
             </ul>
           </div>
 
