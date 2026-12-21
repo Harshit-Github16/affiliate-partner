@@ -113,7 +113,7 @@ export function Card({ children, className = '' }) {
   return (
     <div
       className={cn(
-        'gp-card rounded-xl border border-[#e1e9dd] bg-white text-[#16241f] shadow-[0_4px_18px_rgba(28,48,37,0.035)] transition-[border-color,box-shadow,transform] duration-200',
+        'gp-card rounded-2xl border border-[#3a4241] bg-[#273332] text-white shadow-[0_12px_32px_rgba(0,0,0,0.22)] transition-[border-color,box-shadow,transform] duration-200',
         className
       )}
     >
@@ -134,7 +134,7 @@ export function Badge({ children, tone = 'slate', className = '' }) {
   return (
     <span
       className={cn(
-        'gp-badge inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium capitalize',
+        'inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium capitalize',
         tones[tone] || tones.slate,
         className
       )}
@@ -196,12 +196,12 @@ export function MetricStrip({ rows = [], columns = 5 }) {
       : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-5';
 
   return (
-    <Card className="gp-metric-strip divide-y divide-[#e9eee6] overflow-hidden">
+    <Card className="divide-y divide-[#3a4241] overflow-hidden">
       {rows.map((row, rIdx) => (
         <div
           key={rIdx}
           className={cn(
-            'grid divide-y divide-[#e9eee6] sm:divide-x sm:divide-y-0',
+            'grid divide-y divide-[#3a4241] sm:divide-x sm:divide-y-0',
             colClass
           )}
         >
@@ -210,15 +210,15 @@ export function MetricStrip({ rows = [], columns = 5 }) {
             return (
               <div
                 key={item.label + cIdx}
-                className="group px-5 py-5 transition-colors duration-150 hover:bg-[#f8faf7]"
+                className="group px-5 py-4 transition-colors duration-150 hover:bg-[#3a4241]/45"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-xs font-medium text-[#738276]">
+                  <p className="truncate text-xs font-medium text-white/65">
                     {item.label}
                   </p>
-                  {Icon && <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5ed]"><Icon className="h-4 w-4 text-[#6d9064]" /></span>}
+                  {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-white/60 transition-transform group-hover:scale-110" />}
                 </div>
-                <p className="mt-3 truncate text-[26px] font-semibold leading-tight tracking-[-0.04em] tabular-nums text-[#16241f]">
+                <p className="mt-2 truncate text-2xl font-semibold leading-tight tracking-tight tabular-nums text-white">
                   {item.value}
                 </p>
                 {item.sublabel && (

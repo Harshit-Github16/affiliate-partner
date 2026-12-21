@@ -98,6 +98,45 @@
   scroll-margin-top: 72px;
 }
 
+.gp-landing-cta {
+  position: relative;
+  display: inline-flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  overflow: hidden;
+  border: 1px solid #45643b;
+  border-radius: 8px;
+  background: #45643b;
+  padding: 7px 8px 7px 20px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(45, 76, 38, .15);
+  transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.gp-landing-cta::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.18) 50%, transparent 70%);
+  content: '';
+  transform: translateX(-120%);
+  transition: transform .6s ease;
+  pointer-events: none;
+}
+.gp-landing-cta:hover { background: #35552f; border-color: #35552f; box-shadow: 0 8px 20px rgba(45, 76, 38, .2); transform: translateY(-2px); }
+.gp-landing-cta:hover::before { transform: translateX(120%); }
+.gp-landing-cta:focus-visible { outline: 3px solid #92b57b; outline-offset: 3px; }
+.gp-landing-cta-icon { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border: 1px solid rgba(255,255,255,.24); border-radius: 5px; background: rgba(255,255,255,.12); transition: background-color .2s ease; }
+.gp-landing-cta:hover .gp-landing-cta-icon { background: rgba(255,255,255,.22); }
+@media (prefers-reduced-motion: reduce) {
+  .gp-landing-cta, .gp-landing-cta::before, .gp-landing-cta-icon { transition: none; }
+  .gp-landing-cta:hover { transform: none; }
+}
+
 .gp-brand-marquee-track { display: flex; width: max-content; animation: gp-brand-scroll 34s linear infinite; }
 .gp-brand-marquee-group { display: flex; flex: none; min-width: max(100vw, 1360px); }
 .gp-brand-marquee-item { display: flex; align-items: center; flex: 1 0 170px; gap: 36px; padding: 28px 28px; }
@@ -132,6 +171,7 @@
 .gp-workspace .gp-workspace-page :is(.text-slate-950, .text-slate-900, .text-slate-800, .text-brand-900), .gp-auth-surface h1, .gp-light-modal h2 { color: #16241f; }
 .gp-workspace .gp-workspace-page :is(.text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400) { color: #6a786d; }
 .gp-workspace .gp-workspace-page :is(.bg-white, .bg-\[\#fdfdfd\], .bg-\[\#fafafa\]) { background-color: #fff; }
+.gp-workspace .gp-workspace-page .gp-card { background: #fff; border-color: #dce4d8; }
 .gp-workspace .gp-workspace-page :is(.bg-slate-50, .bg-slate-100, .bg-brand-50, .bg-brand-100) { background-color: #f4f7f1; }
 .gp-workspace .gp-workspace-nav a[aria-current='page'] { background: #eaf1e5; border-color: #d6e5ce; color: #1c3025; }
 .gp-workspace .gp-workspace-nav a[aria-current='page']::before { background: #668c4b; }

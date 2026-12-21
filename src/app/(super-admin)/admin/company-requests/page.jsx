@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, ExternalLink, Mail, Phone } from 'lucide-react';
+import { Building2, ExternalLink, Eye, Mail, Phone } from 'lucide-react';
 import { apiRequest } from '@/lib/api-client';
 import { useToast } from '@/components/providers/AppProviders';
 import DataTable from '@/components/tables/DataTable';
@@ -80,9 +80,7 @@ export default function AdminCompanyRequestsPage() {
       key: 'actions',
       header: 'Actions',
       render: (item) => (
-        <Button size="sm" variant="secondary" onClick={() => openReview(item)}>
-          Review
-        </Button>
+        <button type="button" className="gp-icon-action" aria-label={`Review ${item.companyName}`} title="Review request" onClick={() => openReview(item)}><Eye className="h-4 w-4" /></button>
       ),
     },
   ];

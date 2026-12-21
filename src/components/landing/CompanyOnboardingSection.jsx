@@ -84,14 +84,10 @@ export default function CompanyOnboardingSection() {
               <p className="mt-4 max-w-xl text-base leading-7 text-[#66746a]">
                 Tell us about your company and our team will review your request and help you get started.
               </p>
-              <Button
-                variant="primary"
-                size="lg"
-                onClick={openForm}
-                className="mt-8"
-              >
-                Request company registration <ArrowRight className="h-4 w-4" />
-              </Button>
+              <button type="button" onClick={openForm} className="gp-landing-cta mt-8">
+                <span>Request company registration</span>
+                <span className="gp-landing-cta-icon" aria-hidden="true"><ArrowRight className="h-4 w-4" /></span>
+              </button>
             </div>
 
             <div data-stagger className="space-y-3 lg:self-center">

@@ -78,7 +78,7 @@ export default function AdminCompanyDetailsPage() {
             <span
               className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                 company.isPublic
-                  ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                  ? 'border border-[#cde6d1] bg-[#e8f4e9] text-[#28643d]'
                   : 'border border-[#3a4241] bg-[#273332] text-white/65'
               }`}
             >
