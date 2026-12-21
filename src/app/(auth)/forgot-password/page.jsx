@@ -18,55 +18,63 @@ export default function ForgotPasswordPage() {
     try {
       const data = await apiRequest('/api/auth/forgot-password', {
         method: 'POST',
-        body: { email }, });
+        body: { email },
+      });
       setResult(data);
-      toast('Reset instructions sent if account exists'); } catch (err) {
-      toast(err.message, 'error'); } finally {
-      setLoading(false); } }
+      toast('Reset instructions sent if account exists');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <Card className="w-full max-w-md bg-white/95 p-6 shadow-md backdrop-blur-md space-y-4">
-        <div>
-          <h1 className="text-lg font-semibold">Reset your password</h1>
-          <p className="mt-1 text-xs text-slate-500">
-            Enter your account email to receive a password reset link.
-          </p>
-        </div>
+    <Card className="w-full max-w-md space-y-4 border-[#3a4241] bg-[#273332] p-7 shadow-[0_24px_70px_rgba(0,0,0,0.4)]">
+      <div>
+        <h1 className="text-lg font-semibold text-white">Reset your password</h1>
+        <p className="mt-1 text-xs text-white/60">
+          Enter your account email to receive a password reset link.
+        </p>
+      </div>
 
-        {result ? (
-          <div className="space-y-3 text-xs">
-            <p className="text-slate-600 ">
-              If an account matches <strong>{email}</strong>, a reset token has been generated.
-            </p>
-            {result.devResetToken && (
-              <Link
-                href={`/reset-password?token=${result.devResetToken}`}
-                className="block rounded-lg border border-amber-200 bg-amber-50 p-3 font-medium text-amber-900 underline"
-              >
-                Dev Preview: Open Reset Password Page
-              </Link>
-            )}
-            <Link href="/login">
-              <Button variant="secondary" className="w-full">
-                Back to Sign In
-              </Button>
+      {result ? (
+        <div className="space-y-3 text-xs">
+          <p className="text-white/75">
+            If an account matches <strong className="text-white">{email}</strong>, a reset token has been generated.
+          </p>
+          {result.devResetToken && (
+            <Link
+              href={`/reset-password?token=${result.devResetToken}`}
+              className="block rounded-xl border border-[#3a4241] bg-[#142423] p-3 font-medium text-white underline"
+            >
+              Dev Preview: Open Reset Password Page
             </Link>
-          </div>
-        ) : (
-          <form onSubmit={onSubmit} className="space-y-4">
-            <Input
-              label="Email Address"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
-            />
-            <Button type="submit" loading={loading} className="w-full">
-              Send Reset Link
+          )}
+          <Link href="/login">
+            <Button variant="secondary" className="w-full">
+              Back to Sign In
             </Button>
-          </form>
-        )}
-      </Card>
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={onSubmit} className="space-y-4">
+          <Input
+            label="Email Address"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@company.com"
+          />
+          <Button type="submit" variant="contrast" loading={loading} className="w-full">
+            Send Reset Link
+          </Button>
+          <Link href="/login" className="block text-center text-xs text-white/70 hover:text-white hover:underline">
+            Back to Sign In
+          </Link>
+        </form>
+      )}
+    </Card>
   );
 }

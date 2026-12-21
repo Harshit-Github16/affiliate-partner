@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Check, Copy, Plus } from 'lucide-react';
+import { Check, Copy, Eye, Pause, Play, Plus, Trash2 } from 'lucide-react';
 import { apiRequest } from '@/lib/api-client';
 import { COMPANY_CATEGORIES } from '@/lib/constants';
 import { useToast } from '@/components/providers/AppProviders';
@@ -110,7 +110,7 @@ export default function AdminCompaniesPage() {
         <div>
           <Link
             href={`/admin/companies/${c._id}`}
-            className="font-semibold text-brand-600 hover:underline"
+            className="font-semibold text-white hover:underline"
           >
             {c.name}
           </Link>
@@ -137,10 +137,10 @@ export default function AdminCompaniesPage() {
       header: 'Visibility',
       render: (c) => (
         <span
-          className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
+          className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
             c.isPublic
-              ? 'bg-emerald-50 text-emerald-700'
-              : 'bg-slate-100 text-slate-600'
+              ? 'border border-[#cde6d1] bg-[#e8f4e9] text-[#28643d]'
+              : 'border border-[#3a4241] bg-[#142423] text-white/65'
           }`}
         >
           {c.isPublic ? 'Public' : 'Private'}
@@ -155,21 +155,13 @@ export default function AdminCompaniesPage() {
       header: 'Actions',
       render: (c) => (
         <div className="flex items-center gap-1.5">
-          <Link href={`/admin/companies/${c._id}`}>
-            <Button size="sm" variant="secondary">
-              View
-            </Button>
-          </Link>
+          <Link href={`/admin/companies/${c._id}`} className="gp-icon-action" aria-label={`View ${c.name}`} title="View company"><Eye className="h-4 w-4" /></Link>
           {c.status !== 'active' ? (
-            <Button size="sm" onClick={() => toggleStatus(c, 'active')}>
-              Activate
-            </Button>
+            <button type="button" className="gp-icon-action" aria-label={`Activate ${c.name}`} title="Activate company" onClick={() => toggleStatus(c, 'active')}><Play className="h-4 w-4" /></button>
           ) : (
-            <Button size="sm" variant="danger" onClick={() => toggleStatus(c, 'suspended')}>
-              Suspend
-            </Button>
+            <button type="button" className="gp-icon-action" aria-label={`Suspend ${c.name}`} title="Suspend company" onClick={() => toggleStatus(c, 'suspended')}><Pause className="h-4 w-4" /></button>
           )}
-          <Button size="sm" variant="danger" onClick={() => deleteCompany(c)}>Delete</Button>
+          <button type="button" className="gp-icon-action gp-icon-action-danger" aria-label={`Delete ${c.name}`} title="Delete company" onClick={() => deleteCompany(c)}><Trash2 className="h-4 w-4" /></button>
         </div>
       ), },
   ];
@@ -223,9 +215,9 @@ export default function AdminCompaniesPage() {
       >
         {createdResult ? (
           <div className="space-y-4 text-xs">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-emerald-950 space-y-3">
-              <div className="flex items-center justify-between gap-2 border-b border-emerald-200/80 pb-2.5">
-                <p className="text-sm font-semibold">
+            <div className="space-y-3 rounded-xl border border-[#3a4241] bg-[#142423] p-4 text-white">
+              <div className="flex items-center justify-between gap-2 border-b border-[#3a4241] pb-2.5">
+                <p className="text-sm font-semibold text-white">
                   Company Created: {createdResult.company.name}
                 </p>
                 <Button
@@ -241,7 +233,7 @@ export default function AdminCompaniesPage() {
                     ) }
                 >
                   {copiedField === 'All credentials' ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <Check className="h-3.5 w-3.5 text-emerald-300" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}
@@ -259,11 +251,11 @@ export default function AdminCompaniesPage() {
               ].map((row) => (
                 <div
                   key={row.label}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-emerald-200/80 bg-[#fdfdfd] px-3 py-2"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-[#3a4241] bg-[#273332] px-3 py-2"
                 >
                   <div className="min-w-0">
-                    <p className="text-[11px] font-medium text-slate-500">{row.label}</p>
-                    <p className={`${row.mono ? 'font-mono' : ''} text-xs text-slate-900 break-all`}>
+                    <p className="text-[11px] font-medium text-white/55">{row.label}</p>
+                    <p className={`${row.mono ? 'font-mono' : ''} text-xs text-white break-all`}>
                       {row.value}
                     </p>
                   </div>
@@ -275,7 +267,7 @@ export default function AdminCompaniesPage() {
                     className="shrink-0"
                   >
                     {copiedField === row.label ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <Check className="h-3.5 w-3.5 text-emerald-300" />
                     ) : (
                       <Copy className="h-3.5 w-3.5" />
                     )}

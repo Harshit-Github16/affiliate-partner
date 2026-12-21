@@ -1,7 +1,12 @@
 export default function BrandLogo({ dark = false }) {
   return (
-    <span className="gp-brand-logo" role="img" aria-label="GrowPartner">
-      <img src="/brand/growpartner-logo.webp" alt="" className={dark ? 'gp-brand-logo-dark' : ''} />
+    <span
+      className={`inline-flex select-none items-baseline text-[21px] leading-none tracking-[-0.035em] ${
+        dark ? 'text-white' : 'text-[#142423]'
+      }`}
+    >
+      <span className="font-medium opacity-90">Grow</span>
+      <span className="font-bold">Partner</span>
     </span>
   );
 }

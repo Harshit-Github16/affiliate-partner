@@ -8,11 +8,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { Shield } from 'lucide-react';
+import { ArrowRight, Check, Shield } from 'lucide-react';
 import { apiRequest } from '@/lib/api-client';
 import { getRoleDashboardPath } from '@/lib/permissions';
 import { useToast } from '@/components/providers/AppProviders';
-import { Button, Card, Input } from '@/components/ui';
+import { Button, Input } from '@/components/ui';
 
 const schema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -70,17 +70,18 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="w-full max-w-[390px] space-y-5">
-      <div className="text-center">
-        <Link href="/" className="inline-flex items-center gap-2">
-          <BrandLogo />
-        </Link>
-      </div>
-
-      <Card className="rounded-lg border-slate-200 bg-[#fdfdfd] p-7 shadow-[0_24px_70px_rgba(15,23,42,0.10)]">
-        <h1 className="mb-5 text-lg font-semibold tracking-tight text-slate-950">
-          Sign in to your workspace
-        </h1>
+    <div className="gp-login-layout grid w-full max-w-[1050px] overflow-hidden rounded-2xl border border-[#dce5d8] bg-white shadow-[0_24px_80px_rgba(30,56,37,.09)] lg:grid-cols-2">
+      <aside className="gp-login-story relative hidden min-h-[620px] flex-col justify-between overflow-hidden bg-[#e8f0e2] p-12 lg:flex">
+        <Link href="/" className="relative z-10 w-fit"><BrandLogo /></Link>
+        <div className="relative z-10 max-w-sm"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Your partner workspace</p><h2 className="mt-5 text-5xl font-semibold leading-[1.08] tracking-[-0.05em] text-[#16241f]">Good things grow together.</h2><p className="mt-5 text-sm leading-7 text-[#607063]">A clearer way to manage your partnerships, see your progress and grow what matters.</p><div className="mt-10 space-y-3">{['Partnerships in one place', 'A clear view of your performance', 'Built for teams and creators'].map((item) => <div key={item} className="flex items-center gap-3 text-sm text-[#405346]"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white"><Check className="h-3.5 w-3.5 text-[#668c4b]" /></span>{item}</div>)}</div></div>
+        <p className="relative z-10 text-xs text-[#7a8d7c]">GrowPartner · Better partnerships, together.</p>
+      </aside>
+      <div className="flex items-center px-6 py-10 sm:px-12 lg:px-16">
+       <div className="w-full">
+        <Link href="/" className="mb-10 inline-flex lg:hidden"><BrandLogo /></Link>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Welcome back</p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#16241f]">Sign in to GrowPartner</h1>
+        <p className="mb-8 mt-2 text-sm leading-6 text-[#758278]">Enter your details to continue to your workspace.</p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input
@@ -94,12 +95,12 @@ export default function LoginPage() {
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-medium text-[#405346]">
                 Password
               </label>
               <Link
                 href="/forgot-password"
-                className="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline"
+                className="text-xs font-medium text-[#496a3f] hover:underline"
               >
                 Forgot password?
               </Link>
@@ -127,15 +128,16 @@ export default function LoginPage() {
 
           <Button
             type="submit"
+            variant="primary"
             loading={isSubmitting}
-            className="w-full py-2.5"
+            className="mt-2 w-full py-2.5"
           >
-            Sign in
+            Sign in <ArrowRight className="h-4 w-4" />
           </Button>
         </form>
 
-        <div className="mt-5 border-t border-slate-100 pt-4">
-          <p className="mb-2.5 text-xs font-medium text-slate-500">
+        <div className="mt-7 border-t border-[#e3eae0] pt-5">
+          <p className="mb-2.5 text-xs font-medium text-[#7a897c]">
             Quick Demo Login
           </p>
           <Button
@@ -146,11 +148,18 @@ export default function LoginPage() {
             onClick={handleDemoSuperAdminLogin}
             className="w-full py-2 text-xs font-medium"
           >
-            <Shield className="h-3.5 w-3.5 text-brand-600" />
+            <Shield className="h-3.5 w-3.5" />
             Admin Login
           </Button>
         </div>
-      </Card>
+      <p className="mt-8 text-center text-xs text-[#758278]">
+        New affiliate or creator?{' '}
+        <Link href="/register" className="font-semibold text-[#36553a] hover:underline">
+          Create partner account
+        </Link>
+      </p>
+       </div>
+      </div>
     </div>
   );
 }

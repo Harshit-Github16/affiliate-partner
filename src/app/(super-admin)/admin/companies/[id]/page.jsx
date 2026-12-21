@@ -76,10 +76,10 @@ export default function AdminCompanyDetailsPage() {
             <h1 className="text-xl font-semibold">{company.name}</h1>
             <StatusBadge status={company.status} />
             <span
-              className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
+              className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                 company.isPublic
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : 'bg-slate-100 text-slate-600'
+                  ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                  : 'border border-[#3a4241] bg-[#273332] text-white/65'
               }`}
             >
               {company.isPublic ? 'Public' : 'Private'}

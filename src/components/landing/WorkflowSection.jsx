@@ -1,4 +1,4 @@
-import { Building2, ShieldCheck, Users } from 'lucide-react';
+import { Building2, Check, ShieldCheck, Users } from 'lucide-react';
 
 const ROLES = [
   {
@@ -38,54 +38,57 @@ const ROLES = [
 
 export default function WorkflowSection() {
   return (
-    <section id="workflow" className="gp-bg-white-grid w-full border-b border-slate-200 py-20 lg:py-24">
+    <section id="workflow" className="gp-bg-white-grid w-full border-b border-[#3a4241]/80 py-20 lg:py-24">
       <div className="gp-section-container">
-        <div data-reveal className="max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#04395e]">
-            Three isolated portals
+        <div data-reveal className="mx-auto max-w-3xl text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">
+            Three Isolated Portals
           </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#031d44] sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
             One platform linking companies, affiliates, and platform governance.
           </h2>
-          <p className="mt-3 text-base leading-7 text-slate-600">
-            Every user role gets dedicated workflows, strict tenant isolation, and real-time visibility without mixing company data.
+          <p className="mt-3 text-base leading-7 text-white/65">
+            Every user role receives dedicated workflows, strict tenant isolation, and real-time attribution clarity without mixing company data.
           </p>
         </div>
 
-        <div data-stagger className="mt-12 grid gap-6 lg:grid-cols-3">
+        <div
+          data-stagger
+          className="mt-12 grid overflow-hidden rounded-2xl border border-[#3a4241] bg-[#273332]/65 shadow-[0_24px_60px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.05)] divide-y divide-[#3a4241] lg:grid-cols-3 lg:divide-x lg:divide-y-0"
+        >
           {ROLES.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.step}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-7 shadow-[0_8px_30px_rgba(3,29,68,0.04)] transition-transform duration-200 hover:-translate-y-1"
+                className="flex flex-col p-7 transition-colors duration-200 hover:bg-[#273332]"
               >
-                <div>
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#031d44] text-white">
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <span className="font-mono text-2xl font-semibold text-slate-300">
-                      {item.step}
-                    </span>
+                <div className="flex items-center justify-between border-b border-[#3a4241] pb-5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#3a4241] bg-[#3a4241] text-white">
+                    <Icon className="h-4 w-4" />
                   </div>
-
-                  <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-[#04395e]">
-                    {item.role}
-                  </p>
-                  <h3 className="mt-1.5 text-xl font-semibold text-[#031d44]">
-                    {item.headline}
-                  </h3>
-
-                  <ul className="mt-5 space-y-2.5 text-sm text-slate-600">
-                    {item.points.map((pt) => (
-                      <li key={pt} className="flex items-start gap-2.5">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#031d44]" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <span className="font-mono text-2xl font-semibold tracking-tight text-white/25">
+                    {item.step}
+                  </span>
                 </div>
+
+                <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
+                  {item.role}
+                </p>
+                <h3 className="mt-2 text-xl font-semibold tracking-tight text-white">
+                  {item.headline}
+                </h3>
+
+                <ul className="mt-6 space-y-3 text-sm text-white/75">
+                  {item.points.map((pt) => (
+                    <li key={pt} className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#3a4241] bg-[#142423] text-white/80">
+                        <Check className="h-3 w-3" />
+                      </span>
+                      <span className="leading-relaxed">{pt}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             );
           })}

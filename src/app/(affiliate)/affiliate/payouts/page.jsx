@@ -181,7 +181,7 @@ export default function AffiliatePayoutsPage() {
                 )}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50/70 p-4 text-xs text-amber-900 space-y-2">
+              <div className="space-y-2 rounded-xl border border-dashed border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-200">
                 <p className="font-semibold">No payout details added yet</p>
                 <p>
                   Add your Bank Account (with IFSC) or UPI ID before submitting a payout request to
@@ -201,7 +201,7 @@ export default function AffiliatePayoutsPage() {
         <Card className="p-5 lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
-              <Wallet className="h-4 w-4 text-brand-600" />
+              <Wallet className="h-4 w-4 text-white/80" />
               <div>
                 <h2 className="text-sm font-semibold">Request Payout (Full or Partial Amount)</h2>
                 <p className="text-[11px] text-slate-500">

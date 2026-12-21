@@ -17,25 +17,31 @@ export function Button({
 }) {
   const variants = {
     primary:
-      'bg-brand-600 text-white hover:bg-brand-800 focus-visible:ring-brand-500 shadow-sm disabled:opacity-50',
+      'bg-[#273332] text-white border border-[#3a4241] hover:bg-[#3a4241] hover:border-white/25 shadow-[0_6px_18px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.08)] focus-visible:ring-white/50 disabled:opacity-50',
+    contrast:
+      'bg-white text-[#142423] border border-white hover:bg-white/90 shadow-[0_8px_24px_rgba(0,0,0,0.22)] focus-visible:ring-white disabled:opacity-50',
     secondary:
-      'bg-[#fdfdfd] text-slate-800 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 shadow-sm',
+      'bg-[#3a4241]/85 text-white border border-white/15 hover:bg-[#3a4241] hover:border-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] focus-visible:ring-white/40 disabled:opacity-50',
+    outline:
+      'bg-transparent text-white border border-[#3a4241] hover:bg-[#273332] hover:border-white/25 focus-visible:ring-white/40 disabled:opacity-50',
     danger:
-      'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500 shadow-sm',
-    ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-950',
+      'bg-[#142423] text-red-300 border border-red-400/30 hover:bg-red-500/15 hover:border-red-400/55 hover:text-red-200 focus-visible:ring-red-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] disabled:opacity-50',
+    ghost:
+      'bg-transparent text-white/80 hover:bg-[#273332] hover:text-white focus-visible:ring-white/30 disabled:opacity-50',
   };
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-5 py-2.5 text-sm',
+    sm: 'h-8 px-3.5 text-xs rounded-lg',
+    md: 'h-10 px-4 text-sm rounded-lg',
+    lg: 'h-11 px-5 text-sm rounded-xl',
   };
 
   return (
     <button
       type={type}
+      data-variant={variant}
       disabled={disabled || loading}
       className={cn(
-        'gp-button inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none',
+        'gp-button inline-flex items-center justify-center gap-2 font-medium tracking-[-0.01em] transition-all duration-200 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent disabled:pointer-events-none',
         variants[variant] || variants.primary,
         sizes[size] || sizes.md,
         className
@@ -51,52 +57,54 @@ export function Button({
 }
 
 export const Input = forwardRef(function Input(
-  { label, error, hint, className = '', ...props },
+  { label, error, hint, dark: _dark = true, className = '', ...props },
   ref
 ) {
   return (
     <div className="space-y-1.5">
       {label && (
-        <label className="block text-xs font-medium text-slate-700">
+        <label className="block text-xs font-medium text-white/80">
           {label}
         </label>
       )}
       <input
         ref={ref}
-        className={cn( 'w-full rounded-xl border border-slate-200 bg-[#fdfdfd] px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/10',
-          error && 'border-red-500 focus:border-red-500 focus:ring-red-500/20',
+        className={cn(
+          'w-full rounded-xl border border-[#3a4241] bg-[#142423] px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 transition-colors focus:border-white/45 focus:outline-none focus:ring-2 focus:ring-white/10',
+          error && 'border-red-500/80 focus:border-red-400 focus:ring-red-500/20',
           className
         )}
         {...props}
       />
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      {!error && hint && <p className="text-xs text-slate-500">{hint}</p>}
+      {error && <p className="text-xs text-red-300">{error}</p>}
+      {!error && hint && <p className="text-xs text-white/55">{hint}</p>}
     </div>
   );
 });
 
 export const Select = forwardRef(function Select(
-  { label, error, children, className = '', ...props },
+  { label, error, dark: _dark = true, children, className = '', ...props },
   ref
 ) {
   return (
     <div className="space-y-1.5">
       {label && (
-        <label className="block text-xs font-medium text-slate-700">
+        <label className="block text-xs font-medium text-white/80">
           {label}
         </label>
       )}
       <select
         ref={ref}
-        className={cn( 'w-full rounded-xl border border-slate-200 bg-[#fdfdfd] px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/10',
-          error && 'border-red-500',
+        className={cn(
+          'w-full rounded-xl border border-[#3a4241] bg-[#142423] px-3.5 py-2.5 text-sm text-white transition-colors focus:border-white/45 focus:outline-none focus:ring-2 focus:ring-white/10',
+          error && 'border-red-500/80',
           className
         )}
         {...props}
       >
         {children}
       </select>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-red-300">{error}</p>}
     </div>
   );
 });
@@ -105,7 +113,7 @@ export function Card({ children, className = '' }) {
   return (
     <div
       className={cn(
-        'gp-card rounded-lg border border-slate-200 bg-[#fdfdfd] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-[border-color,box-shadow,transform] duration-200',
+        'gp-card rounded-xl border border-[#e1e9dd] bg-white text-[#16241f] shadow-[0_4px_18px_rgba(28,48,37,0.035)] transition-[border-color,box-shadow,transform] duration-200',
         className
       )}
     >
@@ -116,15 +124,17 @@ export function Card({ children, className = '' }) {
 
 export function Badge({ children, tone = 'slate', className = '' }) {
   const tones = {
-    slate: 'bg-slate-100 text-slate-700',
-    green: 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-600/20',
-    amber: 'bg-amber-50 text-amber-800 ring-1 ring-amber-600/20',
-    red: 'bg-red-50 text-red-700 ring-1 ring-red-600/20',
-    indigo: 'bg-brand-50 text-brand-700 ring-1 ring-brand-200',
-    blue: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200', };
+    slate: 'bg-[#f0f3ef] text-[#58685c] ring-1 ring-[#e0e7dd]',
+    green: 'bg-[#e8f4e9] text-[#28643d] ring-1 ring-[#cde6d1]',
+    amber: 'bg-[#fff5df] text-[#875d10] ring-1 ring-[#f1dfb8]',
+    red: 'bg-[#fcebea] text-[#a13f38] ring-1 ring-[#f1d1cd]',
+    indigo: 'bg-[#eef4e9] text-[#47653e] ring-1 ring-[#dce9d5]',
+    blue: 'bg-[#edf3ef] text-[#466356] ring-1 ring-[#dce9df]',
+  };
   return (
     <span
-      className={cn( 'inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium capitalize',
+      className={cn(
+        'gp-badge inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium capitalize',
         tones[tone] || tones.slate,
         className
       )}
@@ -156,23 +166,24 @@ export function StatusBadge({ status }) {
     failed: 'red',
     terminated: 'red',
     inactive: 'slate',
-    paused: 'slate', };
+    paused: 'slate',
+  };
   return <Badge tone={map[s] || 'slate'}>{s.replace(/_/g, ' ') || 'unknown'}</Badge>;
 }
 
 export function StatCard({ label, value, sublabel, icon: Icon }) {
   return (
-    <Card className="group relative overflow-hidden p-5 hover:border-brand-500/25 hover:shadow-[0_12px_30px_rgba(15,23,42,0.06)]">
-      <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-brand-500 transition-transform duration-300 group-hover:scale-x-100" />
+    <Card className="group relative overflow-hidden p-5 hover:border-white/25">
+      <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-white/70 transition-transform duration-300 group-hover:scale-x-100" />
       <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-xs font-medium text-slate-600">{label}</p>
-        {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-brand-500/75" />}
+        <p className="truncate text-xs font-medium text-white/65">{label}</p>
+        {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-white/60" />}
       </div>
-      <p className="mt-2 truncate text-2xl font-semibold leading-tight tracking-tight tabular-nums text-slate-950">
+      <p className="mt-2 truncate text-2xl font-semibold leading-tight tracking-tight tabular-nums text-white">
         {value}
       </p>
       {sublabel && (
-        <p className="mt-1 truncate text-[11px] text-slate-500">{sublabel}</p>
+        <p className="mt-1 truncate text-[11px] text-white/50">{sublabel}</p>
       )}
     </Card>
   );
@@ -185,12 +196,12 @@ export function MetricStrip({ rows = [], columns = 5 }) {
       : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-5';
 
   return (
-    <Card className="overflow-hidden divide-y divide-slate-200">
+    <Card className="gp-metric-strip divide-y divide-[#e9eee6] overflow-hidden">
       {rows.map((row, rIdx) => (
         <div
           key={rIdx}
           className={cn(
-            'grid divide-y divide-slate-200 sm:divide-y-0 sm:divide-x',
+            'grid divide-y divide-[#e9eee6] sm:divide-x sm:divide-y-0',
             colClass
           )}
         >
@@ -199,19 +210,19 @@ export function MetricStrip({ rows = [], columns = 5 }) {
             return (
               <div
                 key={item.label + cIdx}
-                className="group px-5 py-4 transition-colors duration-150 hover:bg-brand-50/50"
+                className="group px-5 py-5 transition-colors duration-150 hover:bg-[#f8faf7]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-xs font-medium text-slate-600">
+                  <p className="truncate text-xs font-medium text-[#738276]">
                     {item.label}
                   </p>
-                  {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-brand-500/70 transition-transform group-hover:scale-110" />}
+                  {Icon && <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5ed]"><Icon className="h-4 w-4 text-[#6d9064]" /></span>}
                 </div>
-                <p className="mt-2 truncate text-2xl font-semibold leading-tight tracking-tight tabular-nums text-slate-950">
+                <p className="mt-3 truncate text-[26px] font-semibold leading-tight tracking-[-0.04em] tabular-nums text-[#16241f]">
                   {item.value}
                 </p>
                 {item.sublabel && (
-                  <p className="mt-1 truncate text-[11px] text-slate-500">
+                  <p className="mt-1 truncate text-[11px] text-white/50">
                     {item.sublabel}
                   </p>
                 )}
@@ -225,23 +236,23 @@ export function MetricStrip({ rows = [], columns = 5 }) {
 }
 
 export function Skeleton({ className = '' }) {
-  return <div className={cn('animate-pulse rounded-xl bg-slate-200/75', className)} />;
+  return <div className={cn('animate-pulse rounded-xl bg-[#273332]', className)} />;
 }
 
 export function EmptyState({ icon: Icon, title, description, action }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
-      {Icon && <Icon className="mb-2.5 h-5 w-5 text-brand-500/65" />}
-      <h3 className="text-sm font-medium text-slate-950">{title}</h3>
+      {Icon && <Icon className="mb-2.5 h-5 w-5 text-white/55" />}
+      <h3 className="text-sm font-medium text-white">{title}</h3>
       {description && (
-        <p className="mt-1 max-w-sm text-xs text-slate-500">{description}</p>
+        <p className="mt-1 max-w-sm text-xs text-white/55">{description}</p>
       )}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
 
-export function Modal({ open, onClose, title, description, children, size = 'md' }) {
+export function Modal({ open, onClose, title, description, children, size = 'md', dark: _dark = true }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -268,7 +279,7 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#142423]/80 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       onMouseDown={(e) => {
@@ -277,22 +288,22 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
     >
       <div
         className={cn(
-          'gp-modal-enter flex max-h-[90vh] w-full flex-col rounded-lg border border-slate-200 bg-[#fdfdfd] shadow-[0_24px_60px_rgba(15,23,42,0.16)]',
+          'gp-modal-enter gp-light-modal flex max-h-[90vh] w-full flex-col rounded-2xl border border-[#3a4241] bg-[#273332] text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)]',
           widths[size] || widths.md
         )}
       >
-        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-5">
+        <div className="flex items-start justify-between border-b border-[#3a4241] px-6 py-5">
           <div>
-            <h2 className="text-base font-semibold text-slate-950">{title}</h2>
+            <h2 className="text-base font-semibold text-white">{title}</h2>
             {description && (
-              <p className="mt-1 text-xs text-slate-500">{description}</p>
+              <p className="mt-1 text-xs text-white/65">{description}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-950"
+            className="rounded-lg p-1.5 text-white/60 transition-colors hover:bg-[#3a4241] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>

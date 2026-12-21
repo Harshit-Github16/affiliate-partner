@@ -19,9 +19,13 @@ export default function MfaSettingsCard() {
     setLoading(true);
     try {
       const data = await apiRequest('/api/auth/mfa/setup', { method: 'POST' });
-      setSetupData(data); } catch (err) {
-      toast(err.message, 'error'); } finally {
-      setLoading(false); } }
+      setSetupData(data);
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function enableMfa(e) {
     e.preventDefault();
@@ -31,9 +35,13 @@ export default function MfaSettingsCard() {
       setSetupData(null);
       setCode('');
       queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
-      toast('Two-factor authentication enabled'); } catch (err) {
-      toast(err.message, 'error'); } finally {
-      setLoading(false); } }
+      toast('Two-factor authentication enabled');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function disableMfa(e) {
     e.preventDefault();
@@ -42,18 +50,22 @@ export default function MfaSettingsCard() {
       await apiRequest('/api/auth/mfa/disable', { method: 'POST', body: { code } });
       setCode('');
       queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
-      toast('Two-factor authentication disabled'); } catch (err) {
-      toast(err.message, 'error'); } finally {
-      setLoading(false); } }
+      toast('Two-factor authentication disabled');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <Card className="p-5 space-y-4">
+    <Card className="space-y-4 p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <ShieldCheck className="h-5 w-5 text-brand-600" />
+          <ShieldCheck className="h-5 w-5 text-white/80" />
           <div>
-            <h3 className="text-sm font-semibold">Two-Factor Authentication (TOTP MFA)</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-sm font-semibold text-white">Two-Factor Authentication (TOTP MFA)</h3>
+            <p className="text-xs text-white/60">
               Protect privileged admin access using Google Authenticator or Authy.
             </p>
           </div>
@@ -78,11 +90,11 @@ export default function MfaSettingsCard() {
           </Button>
         </form>
       ) : setupData ? (
-        <form onSubmit={enableMfa} className="space-y-3 rounded-lg border border-slate-200 p-4 ">
-          <p className="text-xs text-slate-600 ">
+        <form onSubmit={enableMfa} className="space-y-3 rounded-xl border border-[#3a4241] bg-[#142423] p-4">
+          <p className="text-xs text-white/75">
             Add this secret key to your authenticator app:
           </p>
-          <code className="block rounded bg-slate-100 px-3 py-2 font-mono text-xs select-all ">
+          <code className="block select-all rounded-lg border border-[#3a4241] bg-[#273332] px-3 py-2 font-mono text-xs text-white">
             {setupData.secret}
           </code>
           <div className="flex flex-wrap items-end gap-3">
@@ -94,13 +106,13 @@ export default function MfaSettingsCard() {
               maxLength={6}
               required
             />
-            <Button type="submit" loading={loading}>
+            <Button type="submit" variant="contrast" loading={loading}>
               Verify & Enable
             </Button>
           </div>
         </form>
       ) : (
-        <Button onClick={startSetup} loading={loading}>
+        <Button variant="contrast" onClick={startSetup} loading={loading}>
           Set Up Authenticator MFA
         </Button>
       )}

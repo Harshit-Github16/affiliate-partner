@@ -34,7 +34,7 @@ export default function AdminReportsPage() {
             data={data?.companiesByCategory || []}
             xKey="category"
             yKey="count"
-            color="#0ea5e9"
+            color="#789d69"
           />
         </div>
       )}

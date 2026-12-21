@@ -21,17 +21,22 @@ function AcceptInviteForm() {
     try {
       await apiRequest('/api/auth/accept-invite', {
         method: 'POST',
-        body: { token, password, ...(name ? { name } : {}) }, });
+        body: { token, password, ...(name ? { name } : {}) },
+      });
       toast('Invitation accepted! Sign in to access your dashboard.');
-      router.replace('/login'); } catch (err) {
-      toast(err.message, 'error'); } finally {
-      setLoading(false); } }
+      router.replace('/login');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <Card className="w-full max-w-md bg-white/95 p-6 shadow-md backdrop-blur-md space-y-4">
+    <Card className="w-full max-w-md space-y-4 border-[#3a4241] bg-[#273332] p-7 shadow-[0_24px_70px_rgba(0,0,0,0.4)]">
       <div>
-        <h1 className="text-lg font-semibold">Accept GrowPartner Invitation</h1>
-        <p className="mt-1 text-xs text-slate-500">
+        <h1 className="text-lg font-semibold text-white">Accept GrowPartner Invitation</h1>
+        <p className="mt-1 text-xs text-white/60">
           Set a strong password to claim and activate your invited account.
         </p>
       </div>
@@ -50,7 +55,7 @@ function AcceptInviteForm() {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Min 8 chars, 1 uppercase, 1 number"
         />
-        <Button type="submit" loading={loading} className="w-full">
+        <Button type="submit" variant="contrast" loading={loading} className="w-full">
           Claim Account
         </Button>
       </form>
@@ -60,7 +65,7 @@ function AcceptInviteForm() {
 
 export default function AcceptInvitePage() {
   return (
-    <Suspense fallback={<div className="text-xs text-slate-500">Loading...</div>}>
+    <Suspense fallback={<div className="text-xs text-white/60">Loading...</div>}>
       <AcceptInviteForm />
     </Suspense>
   );

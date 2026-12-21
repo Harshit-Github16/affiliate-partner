@@ -141,7 +141,7 @@ export default function AdminCompanyRequestsPage() {
                   href={selected.website}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:underline"
+                  className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-white hover:underline"
                 >
                   Visit website <ExternalLink className="h-3.5 w-3.5" />
                 </a>

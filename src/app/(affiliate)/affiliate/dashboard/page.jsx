@@ -83,13 +83,13 @@ export default function AffiliateDashboardPage() {
         />
       )}
 
-      <section className="rounded-lg border border-slate-200 bg-[#fdfdfd] p-5">
+      <section className="rounded-2xl border border-[#3a4241] bg-[#273332] p-5 text-white">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">Recent referred customers</h2>
             <p className="mt-1 text-xs text-slate-500">Customers attributed to your links and promo codes.</p>
           </div>
-          <Link href="/affiliate/customers" className="text-xs font-medium text-brand-600 hover:underline">View all customers</Link>
+          <Link href="/affiliate/customers" className="text-xs font-medium text-white/85 hover:text-white hover:underline">View all customers</Link>
         </div>
         {isLoading ? <Skeleton className="mt-4 h-16 w-full" /> : !(data?.recentCustomers?.length) ? (
           <p className="py-8 text-center text-xs text-slate-500">No referred customers yet.</p>

@@ -76,10 +76,11 @@ export default function AppProviders({ children }) {
             {toasts.map((t) => (
               <div
                 key={t.id}
-                className={`gp-page-enter pointer-events-auto flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-[0_12px_30px_rgba(15,23,42,0.16)] ${
+                className={`gp-page-enter pointer-events-auto flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-[0_14px_34px_rgba(0,0,0,0.4)] ${
                   t.type === 'error'
-                    ? 'border-red-700 bg-red-600 text-white'
-                    : 'border-emerald-700 bg-emerald-600 text-white' }`}
+                    ? 'border-red-500/70 bg-red-900/90 text-white'
+                    : 'border-[#3a4241] bg-[#273332] text-white'
+                }`}
               >
                 <div className="flex items-center gap-2.5">
                   {t.type === 'error' ? (

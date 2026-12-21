@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { UserPlus } from 'lucide-react';
+import { Pause, Play, Trash2, UserPlus } from 'lucide-react';
 import { apiRequest } from '@/lib/api-client';
 import { useToast } from '@/components/providers/AppProviders';
 import { formatCommission, formatCurrencyMinor } from '@/utils/format';
@@ -265,15 +265,11 @@ function CompanyAffiliatesInner() {
               </Button>
             </>
           ) : p.status === 'active' ? (
-            <Button size="sm" variant="secondary" onClick={() => togglePartnership(p, 'paused')}>
-              Pause
-            </Button>
+            <button type="button" className="gp-icon-action" aria-label={`Pause ${p.affiliateUserId?.name || 'affiliate'}`} title="Pause partnership" onClick={() => togglePartnership(p, 'paused')}><Pause className="h-4 w-4" /></button>
           ) : p.status === 'paused' ? (
-            <Button size="sm" onClick={() => togglePartnership(p, 'active')}>
-              Activate
-            </Button>
+            <button type="button" className="gp-icon-action" aria-label={`Activate ${p.affiliateUserId?.name || 'affiliate'}`} title="Activate partnership" onClick={() => togglePartnership(p, 'active')}><Play className="h-4 w-4" /></button>
           ) : null}
-          <Button size="sm" variant="danger" onClick={() => deletePartnership(p)}>Delete</Button>
+          <button type="button" className="gp-icon-action gp-icon-action-danger" aria-label={`Delete ${p.affiliateUserId?.name || 'affiliate'}`} title="Remove partnership" onClick={() => deletePartnership(p)}><Trash2 className="h-4 w-4" /></button>
         </div>
       ), },
   ];
@@ -328,7 +324,7 @@ function CompanyAffiliatesInner() {
       >
         {inviteResult ? (
           <div className="space-y-3 text-xs">
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-900    space-y-1.5">
+            <div className="space-y-1.5 rounded-xl border border-[#3a4241] bg-[#142423] p-4 text-white">
               <p className="font-semibold">
                 {inviteResult.caseType === 'linked_existing_affiliate'
                   ? 'Existing GrowPartner Affiliate Linked!'

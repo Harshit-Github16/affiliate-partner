@@ -42,19 +42,19 @@ export default function EarningReferSection() {
   return (
     <section
       id="estimator"
-      className="gp-bg-mist w-full border-b border-slate-200 py-20 lg:py-24"
+      className="gp-bg-mist w-full border-b border-[#3a4241]/80 py-20 lg:py-24"
     >
       <div className="gp-section-container">
         <div className="grid items-start gap-12 lg:grid-cols-12">
           <div className="space-y-8 lg:col-span-6">
             <div data-reveal className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#04395e]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">
                 Earn Through Referrals
               </p>
-              <h2 className="mt-2.5 text-3xl font-semibold tracking-tight text-[#031d44] sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
                 Transparent pricing breakdowns and compounding partner payouts.
               </h2>
-              <p className="mt-3 text-base leading-7 text-slate-600">
+              <p className="mt-3 text-base leading-7 text-white/68">
                 Both companies and affiliates see exact Plan Price, Discount, Payable Amount, and resulting Commission on every referred conversion.
               </p>
             </div>
@@ -65,34 +65,39 @@ export default function EarningReferSection() {
                 return (
                   <div
                     key={f.title}
-                    className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_4px_20px_rgba(3,29,68,0.03)]"
+                    className="rounded-2xl border border-[#3a4241] bg-[#142423] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f4f7fb] text-[#031d44]">
-                      <Icon className="h-5 w-5" />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#3a4241] bg-[#273332] text-white">
+                      <Icon className="h-4 w-4" />
                     </div>
-                    <h3 className="mt-4 text-base font-semibold text-[#031d44]">{f.title}</h3>
-                    <p className="mt-1.5 text-sm leading-6 text-slate-600">{f.desc}</p>
+                    <h3 className="mt-4 text-base font-semibold text-white">{f.title}</h3>
+                    <p className="mt-1.5 text-sm leading-6 text-white/65">{f.desc}</p>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-7 shadow-[0_18px_50px_rgba(3,29,68,0.06)] lg:col-span-6 space-y-6">
-            <div className="border-b border-slate-100 pb-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#04395e]">
-                Commission Simulator
-              </p>
-              <h3 className="mt-1 text-xl font-semibold text-[#031d44]">
-                Preview net payable revenue &amp; earnings
-              </h3>
+          <div className="space-y-6 rounded-2xl border border-[#3a4241] bg-[#142423] p-7 shadow-[0_24px_70px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)] lg:col-span-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3a4241] pb-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
+                  Commission Simulator
+                </p>
+                <h3 className="mt-1 text-xl font-semibold text-white">
+                  Preview net payable revenue &amp; earnings
+                </h3>
+              </div>
+              <span className="rounded-full border border-[#3a4241] bg-[#273332] px-3 py-1 font-mono text-[11px] text-white/80">
+                Live Calculation
+              </span>
             </div>
 
             <div className="grid gap-5 text-sm sm:grid-cols-2">
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="font-medium text-slate-700">Paid Referrals / mo</span>
-                  <span className="font-semibold text-[#031d44]">{referrals}</span>
+                  <span className="font-medium text-white/75">Paid Referrals / mo</span>
+                  <span className="font-mono font-semibold text-white">{referrals}</span>
                 </div>
                 <input
                   type="range"
@@ -101,14 +106,14 @@ export default function EarningReferSection() {
                   step={5}
                   value={referrals}
                   onChange={(e) => setReferrals(Number(e.target.value))}
-                  className="w-full accent-[#031d44]"
+                  className="w-full cursor-pointer accent-white"
                 />
               </div>
 
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="font-medium text-slate-700">Plan Price</span>
-                  <span className="font-semibold text-[#031d44]">
+                  <span className="font-medium text-white/75">Plan Price</span>
+                  <span className="font-mono font-semibold text-white">
                     ₹{planPrice.toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -119,14 +124,14 @@ export default function EarningReferSection() {
                   step={500}
                   value={planPrice}
                   onChange={(e) => setPlanPrice(Number(e.target.value))}
-                  className="w-full accent-[#031d44]"
+                  className="w-full cursor-pointer accent-white"
                 />
               </div>
 
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="font-medium text-slate-700">Promo Discount</span>
-                  <span className="font-semibold text-emerald-700">{discountPct}%</span>
+                  <span className="font-medium text-white/75">Promo Discount</span>
+                  <span className="font-mono font-semibold text-white">{discountPct}%</span>
                 </div>
                 <input
                   type="range"
@@ -135,14 +140,14 @@ export default function EarningReferSection() {
                   step={5}
                   value={discountPct}
                   onChange={(e) => setDiscountPct(Number(e.target.value))}
-                  className="w-full accent-[#031d44]"
+                  className="w-full cursor-pointer accent-white"
                 />
               </div>
 
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="font-medium text-slate-700">Commission Rate</span>
-                  <span className="font-semibold text-[#031d44]">{commissionRate}%</span>
+                  <span className="font-medium text-white/75">Commission Rate</span>
+                  <span className="font-mono font-semibold text-white">{commissionRate}%</span>
                 </div>
                 <input
                   type="range"
@@ -151,41 +156,41 @@ export default function EarningReferSection() {
                   step={5}
                   value={commissionRate}
                   onChange={(e) => setCommissionRate(Number(e.target.value))}
-                  className="w-full accent-[#031d44]"
+                  className="w-full cursor-pointer accent-white"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 rounded-xl bg-[#f4f7fb] p-4 text-xs">
-              <div>
-                <p className="text-slate-500">Per-Order Price</p>
-                <p className="mt-1 text-base font-semibold text-[#031d44]">
+            <div className="grid grid-cols-3 divide-x divide-[#3a4241] overflow-hidden rounded-xl border border-[#3a4241] bg-[#273332] text-xs">
+              <div className="p-4">
+                <p className="text-white/55">Per-Order Price</p>
+                <p className="mt-1 font-mono text-base font-semibold text-white">
                   ₹{planPrice.toLocaleString('en-IN')}
                 </p>
               </div>
-              <div>
-                <p className="text-slate-500">Promo Discount</p>
-                <p className="mt-1 text-base font-semibold text-emerald-700">
+              <div className="p-4">
+                <p className="text-white/55">Promo Discount</p>
+                <p className="mt-1 font-mono text-base font-semibold text-white/80">
                   -₹{discountPerOrder.toLocaleString('en-IN')}
                 </p>
               </div>
-              <div>
-                <p className="text-slate-500">Net Payable</p>
-                <p className="mt-1 text-base font-semibold text-[#031d44]">
+              <div className="p-4">
+                <p className="text-white/55">Net Payable</p>
+                <p className="mt-1 font-mono text-base font-semibold text-white">
                   ₹{payablePerOrder.toLocaleString('en-IN')}
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#031d44] p-5 text-white">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#3a4241] bg-[#273332] p-5 text-white">
               <div>
-                <p className="text-xs text-slate-300">Estimated Monthly Partner Commission</p>
-                <p className="mt-1 text-3xl font-bold tracking-tight">
+                <p className="text-xs text-white/60">Estimated Monthly Partner Commission</p>
+                <p className="mt-1 font-mono text-3xl font-semibold tracking-tight tabular-nums text-white">
                   ₹{monthlyCommission.toLocaleString('en-IN')}
                 </p>
               </div>
               <Link href="/register">
-                <Button variant="secondary" className="border-white bg-white text-[#031d44] hover:bg-slate-100">
+                <Button variant="contrast" size="md">
                   Create Partner Account <ArrowUpRight className="h-4 w-4" />
                 </Button>
               </Link>

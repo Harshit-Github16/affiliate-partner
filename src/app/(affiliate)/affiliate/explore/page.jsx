@@ -96,7 +96,7 @@ export default function AffiliateExplorePage() {
                   href={c.website}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-brand-600 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs text-white/85 hover:text-white hover:underline"
                 >
                   {c.website} <ExternalLink className="h-3 w-3" />
                 </a>

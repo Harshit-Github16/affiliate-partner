@@ -22,9 +22,9 @@ const schema = z.object({
 });
 
 const BENEFITS = [
-  { icon: Users, text: 'Recruit creators and affiliates from one workspace' },
-  { icon: ShieldCheck, text: 'Verified conversion tracking and controlled approvals' },
-  { icon: CheckCircle2, text: 'Transparent commissions, payouts, and audit trail' },
+  { icon: Users, text: 'Bring your partners together in one workspace' },
+  { icon: ShieldCheck, text: 'Review applications and manage your program' },
+  { icon: CheckCircle2, text: 'Keep track of referrals and commissions' },
 ];
 
 export default function CompanyOnboardingSection() {
@@ -67,25 +67,28 @@ export default function CompanyOnboardingSection() {
   }
 
   return (
-    <section id="for-companies" className="gp-bg-mist w-full border-b border-slate-200 py-20 lg:py-24">
-      <div className="gp-section-container">
-        <div data-reveal className="gp-company-panel overflow-hidden rounded-2xl border border-slate-200/90 bg-white text-[#031d44] shadow-[0_18px_50px_rgba(3,29,68,0.08)]">
+    <section id="for-companies" className="w-full bg-[#f7f8f4] py-20 text-[#16241f] lg:py-24">
+      <div className="gp-section-container mx-auto max-w-[1440px]">
+        <div
+          data-reveal
+          className="overflow-hidden rounded-md border border-[#ced8cb] bg-white text-[#16241f]"
+        >
           <div className="grid gap-10 px-6 py-10 sm:px-10 lg:grid-cols-[1.2fr_0.8fr] lg:px-14 lg:py-14">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">
-                <Building2 className="h-4 w-4" /> For companies
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#668c4b]">
+                <Building2 className="h-3.5 w-3.5" /> For Companies
               </div>
-              <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-                Launch a partner program without building the infrastructure from scratch.
+              <h2 className="mt-5 text-3xl font-semibold tracking-[-0.03em] text-[#16241f] sm:text-4xl">
+                Ready to build your partner program?
               </h2>
-              <p className="mt-4 max-w-xl text-base leading-7 text-slate-600">
-                Tell us about your company. The Super Admin team will review your request and help provision a secure company workspace.
+              <p className="mt-4 max-w-xl text-base leading-7 text-[#66746a]">
+                Tell us about your company and our team will review your request and help you get started.
               </p>
               <Button
                 variant="primary"
                 size="lg"
                 onClick={openForm}
-                className="mt-7"
+                className="mt-8"
               >
                 Request company registration <ArrowRight className="h-4 w-4" />
               </Button>
@@ -95,9 +98,14 @@ export default function CompanyOnboardingSection() {
               {BENEFITS.map((benefit) => {
                 const Icon = benefit.icon;
                 return (
-                  <div key={benefit.text} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-brand-50 px-4 py-3.5">
-                    <Icon className="h-4 w-4 shrink-0 text-brand-600" />
-                    <span className="text-sm font-medium text-[#031d44]">{benefit.text}</span>
+                  <div
+                    key={benefit.text}
+                    className="flex items-center gap-3.5 rounded-md border border-[#dce3d9] bg-[#fafbf8] px-4 py-4"
+                  >
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#e9eee4] text-[#496252]">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <span className="text-sm font-medium text-[#16241f]">{benefit.text}</span>
                   </div>
                 );
               })}
@@ -107,58 +115,61 @@ export default function CompanyOnboardingSection() {
       </div>
 
       <Modal
+        dark
         open={open}
         onClose={() => setOpen(false)}
         title="Request company registration"
-        description="Share your business details. Our team will review the request and contact you."
+        description="Share your business details. Our Super Admin team will review the request and contact you."
         size="lg"
       >
         {submitted ? (
           <div className="py-8 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#3a4241] bg-[#273332] text-white">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <h3 className="mt-4 text-lg font-semibold text-slate-950">Request received</h3>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
-              Your request is now available to the Super Admin team. We will contact you after review.
+            <h3 className="mt-4 text-lg font-semibold text-white">Request received</h3>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-white/65">
+              Your request is now available in the Super Admin Company Requests queue. We will contact you after review.
             </p>
-            <Button className="mt-6" onClick={() => setOpen(false)}>Done</Button>
+            <Button variant="contrast" className="mt-6" onClick={() => setOpen(false)}>
+              Done
+            </Button>
           </div>
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="Company name" error={errors.companyName?.message} {...register('companyName')} />
-              <Input label="Company website" error={errors.website?.message} {...register('website')} />
-              <Input label="Contact person" error={errors.contactPerson?.message} {...register('contactPerson')} />
-              <Input label="Business email" type="email" error={errors.businessEmail?.message} {...register('businessEmail')} />
-              <Input label="Mobile number" error={errors.mobile?.message} {...register('mobile')} />
-              <Select label="Business category" error={errors.category?.message} {...register('category')}>
+              <Input dark label="Company name" error={errors.companyName?.message} {...register('companyName')} />
+              <Input dark label="Company website" error={errors.website?.message} {...register('website')} />
+              <Input dark label="Contact person" error={errors.contactPerson?.message} {...register('contactPerson')} />
+              <Input dark label="Business email" type="email" error={errors.businessEmail?.message} {...register('businessEmail')} />
+              <Input dark label="Mobile number" error={errors.mobile?.message} {...register('mobile')} />
+              <Select dark label="Business category" error={errors.category?.message} {...register('category')}>
                 {COMPANY_CATEGORIES.map((category) => (
-                  <option key={category} value={category}>
+                  <option key={category} value={category} className="bg-[#273332] text-white">
                     {category}
                   </option>
                 ))}
               </Select>
-              <Select label="Expected partners" error={errors.expectedPartners?.message} {...register('expectedPartners')}>
-                <option value="">Select an estimate</option>
-                <option value="1-25">1–25</option>
-                <option value="26-100">26–100</option>
-                <option value="101-500">101–500</option>
-                <option value="500+">500+</option>
+              <Select dark label="Expected partners" error={errors.expectedPartners?.message} {...register('expectedPartners')}>
+                <option value="" className="bg-[#273332] text-white">Select an estimate</option>
+                <option value="1-25" className="bg-[#273332] text-white">1–25</option>
+                <option value="26-100" className="bg-[#273332] text-white">26–100</option>
+                <option value="101-500" className="bg-[#273332] text-white">101–500</option>
+                <option value="500+" className="bg-[#273332] text-white">500+</option>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-slate-700">Anything else we should know?</label>
+              <label className="block text-xs font-medium text-white/80">Anything else we should know?</label>
               <textarea
                 rows={4}
                 placeholder="Tell us about your product, audience, or launch timeline..."
-                className="w-full rounded-xl border border-slate-200 bg-[#fdfdfd] px-3.5 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-600 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/10"
+                className="w-full rounded-xl border border-[#3a4241] bg-[#273332] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-white/40 focus:border-white/45 focus:ring-2 focus:ring-white/10"
                 {...register('message')}
               />
             </div>
-            <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+            <div className="flex justify-end gap-2.5 border-t border-[#3a4241] pt-4">
               <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button type="submit" loading={isSubmitting}>Submit request</Button>
+              <Button variant="contrast" type="submit" loading={isSubmitting}>Submit request</Button>
             </div>
           </form>
         )}

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ArrowRight, Building2, ExternalLink } from 'lucide-react';
 import { formatCommission } from '@/utils/format';
-import { Badge, Button, Skeleton } from '@/components/ui';
+import { Button, Skeleton } from '@/components/ui';
 
 const SHOWCASE_COMPANIES = [
   {
@@ -127,52 +127,52 @@ function CompanyCard({ company }) {
     .toUpperCase();
 
   return (
-    <article className="mx-2.5 flex h-60 w-[330px] shrink-0 flex-col rounded-2xl border border-slate-200/90 bg-white p-6 shadow-[0_6px_24px_rgba(3,29,68,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#031d44]/30 sm:w-[360px]">
+    <article className="mx-2.5 flex h-60 w-[330px] shrink-0 flex-col rounded-2xl border border-[#3a4241] bg-[#273332] p-6 shadow-[0_14px_36px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-white/30 sm:w-[360px]">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           {company.logoUrl ? (
             <img
               src={company.logoUrl}
               alt=""
-              className="h-11 w-11 rounded-xl border border-slate-200 object-cover"
+              className="h-11 w-11 rounded-xl border border-[#3a4241] object-cover"
             />
           ) : (
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#031d44] text-xs font-semibold text-white">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#3a4241] bg-[#142423] text-xs font-semibold text-white">
               {initials}
             </div>
           )}
           <div className="min-w-0">
-            <h3 className="truncate text-base font-semibold text-[#031d44]">{company.name}</h3>
-            <p className="mt-0.5 truncate text-xs text-slate-500">{company.category}</p>
+            <h3 className="truncate text-base font-semibold text-white">{company.name}</h3>
+            <p className="mt-0.5 truncate text-xs text-white/55">{company.category}</p>
           </div>
         </div>
-        <Badge tone="green">
+        <span className="inline-flex shrink-0 items-center rounded-md border border-white/15 bg-[#3a4241] px-2.5 py-0.5 font-mono text-xs font-semibold text-white">
           {formatCommission(company.commissionType, company.commissionValue, company.currency)}
-        </Badge>
+        </span>
       </div>
 
-      <p className="mt-4 line-clamp-3 text-sm leading-6 text-slate-600">
+      <p className="mt-4 line-clamp-3 text-sm leading-6 text-white/68">
         {company.description || 'Official creator and affiliate partner program.'}
       </p>
 
-      <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-4">
+      <div className="mt-auto flex items-center justify-between border-t border-[#3a4241] pt-4">
         {company.website ? (
           <a
             href={company.website}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-[#031d44]"
+            className="inline-flex items-center gap-1 text-xs font-medium text-white/60 transition-colors hover:text-white"
           >
             Website <ExternalLink className="h-3.5 w-3.5" />
           </a>
         ) : (
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400">
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-white/45">
             <Building2 className="h-3.5 w-3.5" /> Partner Program
           </span>
         )}
         <Link
           href="/register"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#031d44] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-80"
         >
           Apply to promote <ArrowRight className="h-3.5 w-3.5" />
         </Link>
@@ -205,7 +205,7 @@ export default function CompaniesSlider({ companies = [], loading = false }) {
       gsap.set(track, { xPercent: 0 });
       tweenRef.current = gsap.to(track, {
         xPercent: -50,
-        duration: Math.max(26, loopItems.length * 3.6),
+        duration: Math.max(28, loopItems.length * 3.8),
         ease: 'none',
         repeat: -1,
       });
@@ -218,22 +218,22 @@ export default function CompaniesSlider({ companies = [], loading = false }) {
   }, [loading, loopItems.length]);
 
   return (
-    <section id="companies" className="gp-bg-mist w-full overflow-hidden border-b border-slate-200 py-20 lg:py-24">
+    <section id="companies" className="gp-bg-white-grid w-full overflow-hidden border-b border-[#3a4241]/80 py-20 lg:py-24">
       <div className="gp-section-container">
         <div data-reveal className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#04395e]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">
               Public Partner Programs
             </p>
-            <h2 className="mt-2.5 text-3xl font-semibold tracking-tight text-[#031d44] sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
               Active brands open for affiliate &amp; creator applications.
             </h2>
-            <p className="mt-3 text-base leading-7 text-slate-600">
+            <p className="mt-3 text-base leading-7 text-white/68">
               Explore live public partner programs and featured categories. Review commission terms and apply directly from your partner account.
             </p>
           </div>
           <Link href="/register">
-            <Button variant="primary" size="lg">
+            <Button variant="contrast" size="lg">
               Join &amp; Apply <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>
@@ -243,12 +243,12 @@ export default function CompaniesSlider({ companies = [], loading = false }) {
       {loading ? (
         <div className="gp-section-container mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} className="h-60" />
+            <Skeleton key={index} className="h-60 bg-[#142423]" />
           ))}
         </div>
       ) : (
         <div
-          className="mt-10 w-full overflow-hidden py-2"
+          className="mt-12 w-full overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]"
           onMouseEnter={() => tweenRef.current?.pause()}
           onMouseLeave={() => tweenRef.current?.resume()}
         >

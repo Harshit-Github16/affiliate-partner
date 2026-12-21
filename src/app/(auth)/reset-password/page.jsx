@@ -21,15 +21,20 @@ function ResetPasswordForm() {
     try {
       await apiRequest('/api/auth/reset-password', {
         method: 'POST',
-        body: { token, password }, });
+        body: { token, password },
+      });
       toast('Password updated! Please sign in.');
-      router.replace('/login'); } catch (err) {
-      toast(err.message, 'error'); } finally {
-      setLoading(false); } }
+      router.replace('/login');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <Card className="w-full max-w-md bg-white/95 p-6 shadow-md backdrop-blur-md space-y-4">
-      <h1 className="text-lg font-semibold">Set a new password</h1>
+    <Card className="w-full max-w-md space-y-4 border-[#3a4241] bg-[#273332] p-7 shadow-[0_24px_70px_rgba(0,0,0,0.4)]">
+      <h1 className="text-lg font-semibold text-white">Set a new password</h1>
       <form onSubmit={onSubmit} className="space-y-4">
         <Input
           label="New Password"
@@ -39,11 +44,11 @@ function ResetPasswordForm() {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Min 8 chars, 1 uppercase, 1 number"
         />
-        <Button type="submit" loading={loading} className="w-full">
+        <Button type="submit" variant="contrast" loading={loading} className="w-full">
           Update Password
         </Button>
       </form>
-      <Link href="/login" className="block text-center text-xs text-brand-600 hover:underline">
+      <Link href="/login" className="block text-center text-xs text-white/70 hover:text-white hover:underline">
         Back to Sign In
       </Link>
     </Card>
@@ -52,7 +57,7 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div className="text-xs text-slate-500">Loading...</div>}>
+    <Suspense fallback={<div className="text-xs text-white/60">Loading...</div>}>
       <ResetPasswordForm />
     </Suspense>
   );

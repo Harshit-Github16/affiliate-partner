@@ -27,7 +27,7 @@ export default function InfinitePartnerShowcase() {
       gsap.set(track, { xPercent: 0 });
       tweenRef.current = gsap.to(track, {
         xPercent: -50,
-        duration: 34,
+        duration: 36,
         ease: 'none',
         repeat: -1,
       });
@@ -37,9 +37,9 @@ export default function InfinitePartnerShowcase() {
   }, []);
 
   return (
-    <section className="gp-bg-navy w-full overflow-hidden border-b border-slate-800 py-8 text-white">
+    <section className="w-full overflow-hidden border-b border-[#3a4241] bg-[#273332] py-7 text-white">
       <div
-        className="w-full overflow-hidden"
+        className="w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
         onMouseEnter={() => tweenRef.current?.pause()}
         onMouseLeave={() => tweenRef.current?.resume()}
       >
@@ -51,14 +51,14 @@ export default function InfinitePartnerShowcase() {
                 return (
                   <div
                     key={`${dup}-${item.label}`}
-                    className="mx-3 flex w-72 shrink-0 items-center gap-3.5 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 backdrop-blur-sm"
+                    className="mx-2.5 flex w-76 shrink-0 items-center gap-3.5 rounded-xl border border-[#3a4241] bg-[#142423] px-4 py-3.5 transition-colors hover:border-white/25"
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#3a4241] bg-[#273332] text-white">
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-xs font-semibold text-white">{item.label}</p>
-                      <p className="truncate text-[11px] text-slate-300">{item.detail}</p>
+                      <p className="truncate text-[11px] text-white/60">{item.detail}</p>
                     </div>
                   </div>
                 );
