@@ -1,0 +1,41 @@
+{
+  "name": "growpartner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GrowPartner - Affiliate & Influencer Partnership Management SaaS Platform",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "dev:clean": "rm -rf .next && next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "worker": "node src/jobs/worker.js",
+    "seed": "node src/jobs/seed.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@hookform/resolvers": "^5.0.1",
+    "@tanstack/react-query": "^5.76.1",
+    "argon2": "^0.43.0",
+    "bullmq": "^5.53.0",
+    "framer-motion": "^12.12.1",
+    "gsap": "^3.15.1",
+    "ioredis": "^5.6.1",
+    "lucide-react": "^0.511.0",
+    "mongoose": "^8.15.0",
+    "next": "^15.3.3",
+    "nodemailer": "^7.0.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-hook-form": "^7.56.4",
+    "recharts": "^2.15.3",
+    "zod": "^3.25.28"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
+    "vitest": "^3.1.4"
+  }
+}

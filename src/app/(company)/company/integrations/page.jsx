@@ -1,0 +1,83 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/api-client';
+import { Card } from '@/components/ui';
+
+export default function CompanyIntegrationsPage() {
+  const { data: keysData } = useQuery({
+    queryKey: ['company', 'api-keys'],
+    queryFn: () => apiRequest('/api/companies/api-keys'),
+  });
+
+  const activeKey = (keysData?.items || []).find((k) => k.isActive)?.publishableKey || 'pk_live_xxxxxxxxx';
+  const appOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://growpartner.com';
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-950">
+          SDK &amp; Server-to-Server Integration
+        </h1>
+        <p className="mt-1 text-xs text-slate-500">
+          Install the GrowPartner tracking script and verify HMAC-signed server webhooks.
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <Card className="p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-slate-950">1. Install JavaScript Tracking SDK</h3>
+          <p className="text-xs text-slate-500">
+            Add this snippet inside your website &lt;head&gt; tag. It automatically captures{' '}
+            <code>?ref=</code> parameters and persists first-party consent-aware attribution.
+          </p>
+          <pre className="overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-xs text-slate-100">{`<script
+  src="${appOrigin}/sdk/v1.js"
+  data-project-key="${activeKey}"
+  defer
+></script>`}</pre>
+        </Card>
+
+        <Card className="p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-slate-950">2. Track Customer Signup (Browser SDK or S2S)</h3>
+          <pre className="overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-xs text-slate-100">{`// Browser SDK:
+window.GrowPartner?.trackSignup("CUSTOMER_123", { email: "user@example.com", name: "User Name" });
+
+// Or S2S (signed with X-API-Key + X-GrowPartner-Signature):
+POST ${appOrigin}/api/v1/s2s/signup
+Body: { "customerId": "CUSTOMER_123", "referralCode": "RAHUL20", "email": "user@example.com", "name": "User Name", "currentPlan": { "id": "FREE", "name": "Free Plan" } }`}</pre>
+        </Card>
+
+        <Card className="p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-slate-950">
+            3. Server-to-Server Conversion &amp; Login Webhooks (HMAC-SHA256)
+          </h3>
+          <p className="text-xs text-slate-500">
+            Sign the raw JSON payload with your Secret API Key: <code>X-GrowPartner-Signature: t=&lt;unix_ts&gt;,v1=&lt;hmac_sha256(secret, ts + &quot;.&quot; + rawBody)&gt;</code>
+          </p>
+          <pre className="overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-xs text-slate-100">{`POST ${appOrigin}/api/v1/s2s/conversions
+Headers:
+  X-API-Key: sk_live_...
+  X-GrowPartner-Signature: t=1700000000,v1=<hex_hmac_sha256>
+Body:
+{
+  "eventId": "PAYMENT_123",
+  "customerId": "CUSTOMER_123",
+  "eventType": "purchase",
+  "paymentStatus": "paid",
+  "amountPaid": 1180,
+  "originalPriceMinor": 147500,
+  "discountMinor": 29500,
+  "currency": "INR",
+  "couponCode": "RAHUL20",
+  "plan": { "id": "YEARLY", "name": "Yearly Plan", "billingCycle": "yearly" }
+}
+
+POST ${appOrigin}/api/v1/s2s/logins
+Body:
+{ "eventId": "LOGIN_123", "customerId": "CUSTOMER_123", "eventType": "login", "occurredAt": "2026-12-21T10:00:00.000Z", "affiliateCode": "RAHUL20" }`}</pre>
+        </Card>
+      </div>
+    </div>
+  );
+}

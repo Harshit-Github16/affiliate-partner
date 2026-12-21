@@ -1,0 +1,351 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Check, Copy, Plus } from 'lucide-react';
+import { apiRequest } from '@/lib/api-client';
+import { useToast } from '@/components/providers/AppProviders';
+import { formatCurrencyMinor, formatDate } from '@/utils/format';
+import DataTable from '@/components/tables/DataTable';
+import { Button, Input, Modal, StatusBadge } from '@/components/ui';
+
+const createSchema = z.object({
+  name: z.string().min(2, 'Company name required'),
+  website: z.string().url('Valid URL required (https://...)'),
+  businessEmail: z.string().email('Valid business email required'),
+  contactPerson: z.string().min(2, 'Contact person required'),
+  mobile: z.string().min(7, 'Mobile number required'),
+  category: z.string().min(2, 'Category required'),
+  description: z.string().optional(),
+  adminName: z.string().optional(),
+  adminEmail: z.string().email('Valid Company Admin email required'),
+  adminPassword: z.string().optional(),
+  sendInviteOnly: z.boolean().default(false),
+  isPublic: z.boolean().default(false),
+});
+
+export default function AdminCompaniesPage() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('');
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createdResult, setCreatedResult] = useState(null);
+  const [copiedField, setCopiedField] = useState('');
+
+  function copyValue(label, text) {
+    if (!text) return;
+    navigator.clipboard?.writeText(text);
+    setCopiedField(label);
+    toast(`${label} copied`);
+    setTimeout(() => setCopiedField(''), 1800); }
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin', 'companies', page, search, status],
+    queryFn: () =>
+      apiRequest( `/api/admin/companies?page=${page}&limit=15&search=${encodeURIComponent(search)}&status=${status}`
+      ), });
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors, isSubmitting }, } = useForm({
+    resolver: zodResolver(createSchema),
+    defaultValues: {
+      name: '',
+      website: 'https://',
+      businessEmail: '',
+      contactPerson: '',
+      mobile: '',
+      category: 'SaaS',
+      description: '',
+      adminName: '',
+      adminEmail: '',
+      adminPassword: '',
+      sendInviteOnly: false,
+      isPublic: false, }, });
+
+  const inviteOnly = watch('sendInviteOnly');
+
+  async function onCreate(values) {
+    try {
+      const res = await apiRequest('/api/admin/companies', { method: 'POST', body: values });
+      setCreatedResult(res);
+      queryClient.invalidateQueries({ queryKey: ['admin', 'companies'] });
+      toast('Company and Company Admin provisioned');
+      reset(); } catch (err) {
+      toast(err.message, 'error'); } }
+
+  async function toggleStatus(company, nextStatus) {
+    try {
+      await apiRequest(`/api/admin/companies/${company._id}`, {
+        method: 'PATCH',
+        body: { status: nextStatus }, });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'companies'] });
+      toast(`Company ${nextStatus}`); } catch (err) {
+      toast(err.message, 'error'); } }
+
+  async function deleteCompany(company) {
+    if (!window.confirm(`Delete ${company.name}? Its company admins, API keys, partnerships and tracking data will be removed. Companies with financial records cannot be deleted.`)) return;
+    try {
+      await apiRequest(`/api/admin/companies/${company._id}`, { method: 'DELETE' });
+      await queryClient.invalidateQueries({ queryKey: ['admin'] });
+      toast('Company deleted');
+    } catch (err) { toast(err.message, 'error'); }
+  }
+
+  const columns = [
+    {
+      key: 'name',
+      header: 'Company',
+      render: (c) => (
+        <div>
+          <Link
+            href={`/admin/companies/${c._id}`}
+            className="font-semibold text-brand-600 hover:underline"
+          >
+            {c.name}
+          </Link>
+          <p className="text-[11px] text-slate-400">{c.website}</p>
+        </div>
+      ), },
+    { key: 'category', header: 'Category' },
+    {
+      key: 'admins',
+      header: 'Company Admin',
+      render: (c) => c.admins?.[0]?.email || c.businessEmail, },
+    { key: 'affiliatesCount', header: 'Affiliates' },
+    { key: 'conversionsCount', header: 'Conversions' },
+    {
+      key: 'revenueMinor',
+      header: 'Tracked Revenue',
+      render: (c) => formatCurrencyMinor(c.revenueMinor, c.settings?.defaultCurrency || 'INR'), },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (c) => <StatusBadge status={c.status} />, },
+    {
+      key: 'visibility',
+      header: 'Visibility',
+      render: (c) => (
+        <span
+          className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
+            c.isPublic
+              ? 'bg-emerald-50 text-emerald-700'
+              : 'bg-slate-100 text-slate-600'
+          }`}
+        >
+          {c.isPublic ? 'Public' : 'Private'}
+        </span>
+      ), },
+    {
+      key: 'createdAt',
+      header: 'Created',
+      render: (c) => formatDate(c.createdAt), },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (c) => (
+        <div className="flex items-center gap-1.5">
+          <Link href={`/admin/companies/${c._id}`}>
+            <Button size="sm" variant="secondary">
+              View
+            </Button>
+          </Link>
+          {c.status !== 'active' ? (
+            <Button size="sm" onClick={() => toggleStatus(c, 'active')}>
+              Activate
+            </Button>
+          ) : (
+            <Button size="sm" variant="danger" onClick={() => toggleStatus(c, 'suspended')}>
+              Suspend
+            </Button>
+          )}
+          <Button size="sm" variant="danger" onClick={() => deleteCompany(c)}>Delete</Button>
+        </div>
+      ), },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Companies</h1>
+          <p className="text-xs text-slate-500">
+            Create, configure, and govern company tenants and their Company Admin accounts.
+          </p>
+        </div>
+        <Button
+          onClick={() => {
+            setCreatedResult(null);
+            setCreateOpen(true); }}
+        >
+          <Plus className="h-4 w-4" /> Register Company
+        </Button>
+      </div>
+
+      <DataTable
+        columns={columns}
+        rows={data?.items || []}
+        loading={isLoading}
+        search={search}
+        onSearchChange={(val) => {
+          setSearch(val);
+          setPage(1); }}
+        searchPlaceholder="Search companies..."
+        statusFilter={status}
+        onStatusFilterChange={(val) => {
+          setStatus(val);
+          setPage(1); }}
+        statusOptions={[
+          { value: 'active', label: 'Active' },
+          { value: 'inactive', label: 'Inactive' },
+          { value: 'suspended', label: 'Suspended' },
+        ]}
+        pagination={data?.pagination}
+        onPageChange={setPage}
+      />
+
+      <Modal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="Register New Company"
+        description="Creates company record, Company Admin user, default program, and SDK/S2S keys."
+        size="lg"
+      >
+        {createdResult ? (
+          <div className="space-y-4 text-xs">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-emerald-950 space-y-3">
+              <div className="flex items-center justify-between gap-2 border-b border-emerald-200/80 pb-2.5">
+                <p className="text-sm font-semibold">
+                  Company Created: {createdResult.company.name}
+                </p>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() =>
+                    copyValue( 'All credentials',
+                      [ `Company: ${createdResult.company.name}`, `Admin Email: ${createdResult.companyAdmin.email}`, `Publishable Key: ${createdResult.apiKey.publishableKey}`, `Secret Key: ${createdResult.rawSecretKey}`,
+                        createdResult.devInviteUrl ? `Invite URL: ${window.location.origin}${createdResult.devInviteUrl}` : '',
+                      ]
+                        .filter(Boolean)
+                        .join('\n')
+                    ) }
+                >
+                  {copiedField === 'All credentials' ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  Copy All
+                </Button>
+              </div>
+
+              {[
+                { label: 'Admin Email', value: createdResult.companyAdmin.email, mono: false },
+                { label: 'Publishable Key', value: createdResult.apiKey.publishableKey, mono: true },
+                { label: 'Secret Key (save once)', value: createdResult.rawSecretKey, mono: true },
+                ...(createdResult.devInviteUrl
+                  ? [{ label: 'Invite URL', value: `${typeof window !== 'undefined' ? window.location.origin : ''}${createdResult.devInviteUrl}`, mono: true }]
+                  : []),
+              ].map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-emerald-200/80 bg-[#fdfdfd] px-3 py-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium text-slate-500">{row.label}</p>
+                    <p className={`${row.mono ? 'font-mono' : ''} text-xs text-slate-900 break-all`}>
+                      {row.value}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => copyValue(row.label, row.value)}
+                    aria-label={`Copy ${row.label}`}
+                    className="shrink-0"
+                  >
+                    {copiedField === row.label ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
+                  </Button>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-end">
+              <Button onClick={() => setCreateOpen(false)}>Done</Button>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit(onCreate)} className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input label="Company Name" error={errors.name?.message} {...register('name')} />
+              <Input label="Website" error={errors.website?.message} {...register('website')} />
+              <Input label="Business Email" error={errors.businessEmail?.message} {...register('businessEmail')} />
+              <Input label="Contact Person" error={errors.contactPerson?.message} {...register('contactPerson')} />
+              <Input label="Mobile Number" error={errors.mobile?.message} {...register('mobile')} />
+              <Input label="Business Category" error={errors.category?.message} {...register('category')} />
+            </div>
+
+            <label className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                {...register('isPublic')}
+              />
+              <span>
+                <span className="block font-medium text-slate-900">Show company publicly</span>
+                <span className="mt-0.5 block text-slate-500">
+                  Allow influencers and affiliate partners to discover this company and send promotion requests.
+                  Keep this unchecked to make the company visible only to Super Admin.
+                </span>
+              </span>
+            </label>
+
+            <div className="border-t border-slate-200 pt-3  space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Company Admin Credentials
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input label="Admin Name" error={errors.adminName?.message} {...register('adminName')} />
+                <Input label="Admin Email" error={errors.adminEmail?.message} {...register('adminEmail')} />
+              </div>
+              <label className="flex items-center gap-2 text-xs text-slate-600 ">
+                <input type="checkbox" {...register('sendInviteOnly')} />
+                Send secure account setup invitation instead of setting password now
+              </label>
+              {!inviteOnly && (
+                <Input
+                  label="Initial Admin Password"
+                  type="password"
+                  placeholder="Min 8 chars, 1 uppercase, 1 number"
+                  error={errors.adminPassword?.message}
+                  {...register('adminPassword')}
+                />
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="secondary" onClick={() => setCreateOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" loading={isSubmitting}>
+                Create Company
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+    </div>
+  );
+}
