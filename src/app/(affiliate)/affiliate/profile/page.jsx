@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Shield } from 'lucide-react';
 import { apiRequest } from '@/lib/api-client';
+import { PARTNER_CATEGORIES } from '@/lib/constants';
 import { useToast } from '@/components/providers/AppProviders';
 import { Button, Card, Input, Select } from '@/components/ui';
 
@@ -115,11 +116,20 @@ export default function AffiliateProfilePage() {
               <option value="influencer">Influencer</option>
               <option value="creator">Creator</option>
             </Select>
-            <Input
-              label="Category"
+            <Select
+              label="Primary Category"
               value={profileForm.category}
               onChange={(e) => setProfileForm((s) => ({ ...s, category: e.target.value }))}
-            />
+            >
+              {!PARTNER_CATEGORIES.includes(profileForm.category) && profileForm.category && (
+                <option value={profileForm.category}>{profileForm.category}</option>
+              )}
+              {PARTNER_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </Select>
             <Input
               label="Website"
               value={profileForm.website}

@@ -1,8 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-
 const WORDMARK = 'GrowPartner'.split('');
 
 export function GrowPartnerLoader({ fullscreen = true }) {
@@ -13,8 +10,8 @@ export function GrowPartnerLoader({ fullscreen = true }) {
       aria-label="Loading GrowPartner"
       className={
         fullscreen
-          ? 'pointer-events-none fixed inset-0 z-[200] flex items-center justify-center bg-white/55 backdrop-blur-md px-6'
-          : 'flex min-h-[260px] w-full items-center justify-center bg-white/55 backdrop-blur-md px-6 py-12'
+          ? 'fixed inset-0 z-[200] flex items-center justify-center bg-white/55 px-6 backdrop-blur-md'
+          : 'flex min-h-[260px] w-full items-center justify-center bg-white/55 px-6 py-12 backdrop-blur-md'
       }
     >
       <div className="flex select-none items-baseline text-3xl tracking-[-0.04em] sm:text-5xl">
@@ -31,37 +28,5 @@ export function GrowPartnerLoader({ fullscreen = true }) {
         ))}
       </div>
     </div>
-  );
-}
-
-export function GrowPartnerSplash() {
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    ) {
-      setVisible(false);
-      return;
-    }
-    const timer = setTimeout(() => setVisible(false), 1850);
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          key="gp-boot-splash"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="pointer-events-none fixed inset-0 z-[200]"
-        >
-          <GrowPartnerLoader fullscreen />
-        </motion.div>
-      )}
-    </AnimatePresence>
   );
 }

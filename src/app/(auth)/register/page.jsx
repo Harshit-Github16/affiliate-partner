@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/api-client';
+import { PARTNER_CATEGORIES } from '@/lib/constants';
 import { useToast } from '@/components/providers/AppProviders';
 import { Button, Card, Input, Select } from '@/components/ui';
 
@@ -94,12 +95,17 @@ export default function RegisterPage() {
                 <option value="influencer">Influencer</option>
                 <option value="creator">Content Creator</option>
               </Select>
-              <Input
+              <Select
                 label="Primary Category"
-                placeholder="FinTech, SaaS, Education"
                 error={errors.category?.message}
                 {...register('category')}
-              />
+              >
+                {PARTNER_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </Select>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">

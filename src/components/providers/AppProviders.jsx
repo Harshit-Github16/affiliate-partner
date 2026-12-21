@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/api-client';
-import { GrowPartnerSplash } from '@/components/ui/GrowPartnerLoader';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 
 const ToastContext = createContext({ toast: () => {} });
@@ -69,7 +68,6 @@ export default function AppProviders({ children }) {
     <QueryClientProvider client={queryClient}>
       <BreadcrumbContext.Provider value={{ labels: breadcrumbLabels, setBreadcrumbLabel }}>
         <ToastContext.Provider value={{ toast }}>
-          <GrowPartnerSplash />
           {children}
           <div
             aria-live="polite"

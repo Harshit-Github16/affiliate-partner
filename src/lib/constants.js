@@ -84,3 +84,18 @@ export const DEFAULT_MIN_PAYOUT_MINOR = 50000; // ₹500.00 / $500.00
 export const SESSION_COOKIE_NAME = 'gp_session';
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 export const S2S_MAX_TIMESTAMP_DRIFT_SECONDS = 300; // 5 minutes
+
+export const PARTNER_CATEGORIES = [
+  'Finance & SaaS',
+  'Stock Trading & Investing',
+  'FinTech & Crypto',
+  'EdTech & Courses',
+  'SaaS & Developer Tools',
+  'B2B Software',
+  'Marketing & Growth',
+  'Personal Finance',
+  'E-commerce & D2C',
+  'Business & Productivity',
+  'Tech & Reviews',
+  'Other',
+];
