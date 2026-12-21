@@ -7,10 +7,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQueryClient } from '@tanstack/react-query';
+import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { apiRequest } from '@/lib/api-client';
 import { PARTNER_CATEGORIES } from '@/lib/constants';
 import { useToast } from '@/components/providers/AppProviders';
-import { Button, Card, Input, Select } from '@/components/ui';
+import { Button, Input, Select } from '@/components/ui';
 
 const schema = z.object({
   name: z.string().min(2, 'Full name is required'),
@@ -63,22 +64,33 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="w-full max-w-lg space-y-6">
-      <div className="text-center">
-        <Link href="/" className="inline-flex items-center gap-2">
-          <BrandLogo />
-        </Link>
-        <h1 className="mt-4 text-xl font-semibold text-white">Affiliate &amp; Influencer Registration</h1>
-        <p className="mt-1 text-xs text-white/60">
-          Create your account directly and start exploring partner brands right away.
-        </p>
-      </div>
+    <div className="grid w-full max-w-[1100px] overflow-hidden rounded-xl border border-[#dce5d8] bg-white shadow-[0_24px_80px_rgba(30,56,37,.09)] lg:grid-cols-[0.85fr_1.15fr]">
+      <aside className="gp-login-story relative hidden flex-col justify-between overflow-hidden bg-[#e8f0e2] p-12 lg:flex">
+        <Link href="/" className="relative z-10 w-fit"><BrandLogo /></Link>
+        <div className="relative z-10 py-14">
+          <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]"><Sparkles className="h-4 w-4" /> For partners &amp; creators</span>
+          <h2 className="mt-6 max-w-sm text-5xl font-semibold leading-[1.08] tracking-[-0.05em] text-[#16241f]">Great partnerships start here.</h2>
+          <p className="mt-5 max-w-sm text-sm leading-7 text-[#607063]">Find brands that fit your audience and keep track of the growth you create, all in one place.</p>
+          <div className="mt-10 space-y-4">
+            {['Discover partner programs', 'Share your unique referral links', 'Follow your referrals and earnings'].map((item) => (
+              <div key={item} className="flex items-center gap-3 text-sm text-[#405346]"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white"><Check className="h-3.5 w-3.5 text-[#668c4b]" /></span>{item}</div>
+            ))}
+          </div>
+        </div>
+        <p className="relative z-10 text-xs text-[#7a8d7c]">GrowPartner · Better partnerships, together.</p>
+      </aside>
 
-      <Card className="rounded-2xl border-[#3a4241] bg-[#273332] p-6 shadow-[0_24px_70px_rgba(0,0,0,0.4)]">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <div className="px-6 py-9 sm:px-10 sm:py-12 lg:px-14">
+        <Link href="/" className="mb-8 inline-flex lg:hidden"><BrandLogo /></Link>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Join GrowPartner</p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#16241f] sm:text-4xl">Create your partner account</h1>
+        <p className="mt-3 text-sm leading-6 text-[#758278]">For affiliates, influencers and creators ready to grow with brands.</p>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
               label="Full Name"
+              autoComplete="name"
               placeholder="Rahul Sharma"
               error={errors.name?.message}
               {...register('name')}
@@ -86,6 +98,7 @@ export default function RegisterPage() {
             <Input
               label="Email Address"
               type="email"
+              autoComplete="email"
               placeholder="rahul@creator.in"
               error={errors.email?.message}
               {...register('email')}
@@ -118,6 +131,8 @@ export default function RegisterPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
               label="Mobile Number"
+              type="tel"
+              autoComplete="tel"
               placeholder="+91 9876543210"
               error={errors.mobile?.message}
               {...register('mobile')}
@@ -133,23 +148,21 @@ export default function RegisterPage() {
           <Input
             label="Password"
             type="password"
+            autoComplete="new-password"
             placeholder="Min 8 chars, 1 uppercase, 1 number"
             error={errors.password?.message}
             {...register('password')}
           />
 
-          <Button type="submit" variant="contrast" loading={isSubmitting} className="w-full">
-            Create Affiliate Account
+          <Button type="submit" variant="primary" loading={isSubmitting} className="w-full py-3">
+            Create partner account <ArrowRight className="h-4 w-4" />
           </Button>
         </form>
-      </Card>
-
-      <p className="text-center text-xs text-white/60">
-        Already have an account?{' '}
-        <Link href="/login" className="font-medium text-white hover:underline">
-          Sign in
-        </Link>
-      </p>
+        <p className="mt-7 border-t border-[#e3eae0] pt-6 text-center text-sm text-[#758278]">
+          Already have an account?{' '}
+          <Link href="/login" className="font-semibold text-[#36553a] hover:underline">Sign in</Link>
+        </p>
+      </div>
     </div>
   );
 }
