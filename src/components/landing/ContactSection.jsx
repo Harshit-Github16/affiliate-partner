@@ -40,8 +40,8 @@ export default function ContactSection() {
       toast(err.message, 'error'); } }
 
   return (
-    <section id="contact" className="w-full bg-[#fdfdfd] py-20 lg:py-24">
-      <div className="grid w-full gap-10 px-4 sm:px-8 lg:grid-cols-12 lg:px-12">
+    <section id="contact" className="gp-bg-mist w-full py-20 lg:py-24">
+      <div className="gp-section-container grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-5 space-y-6">
           <div>
             <p className="text-sm font-semibold text-brand-700">Contact Us</p>

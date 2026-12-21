@@ -31,7 +31,7 @@ export default function FaqSection() {
   return (
     <section
       id="faq"
-      className="w-full border-b border-slate-200 bg-[#ffffff] py-20 lg:py-24"
+      className="gp-bg-white-grid w-full border-b border-slate-200 py-20 lg:py-24"
     >
       <div className="gp-section-container">
         <div data-reveal className="max-w-2xl">

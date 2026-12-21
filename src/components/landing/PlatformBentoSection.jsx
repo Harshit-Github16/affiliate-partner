@@ -42,7 +42,7 @@ export default function PlatformBentoSection() {
           </article>
 
           <article className="gp-interactive-card rounded-lg border border-slate-200 bg-[#fdfdfd] p-7 text-[#031d44] lg:col-span-5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-50 text-brand-300">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <h3 className="mt-6 text-xl font-semibold">Verified before credited</h3>
@@ -50,9 +50,9 @@ export default function PlatformBentoSection() {
             <div className="mt-7 space-y-3">
               {['Referral matched', 'Conversion verified', 'Commission rule applied', 'Ledger entry created'].map((item, index) => (
                 <div key={item} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-brand-50 px-3.5 py-3">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-500 text-[10px] font-semibold">{index + 1}</span>
-                  <span className="text-xs font-medium text-slate-200">{item}</span>
-                  <Check className="ml-auto h-3.5 w-3.5 text-brand-400" />
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-500 text-[10px] font-semibold text-white">{index + 1}</span>
+                  <span className="text-xs font-medium text-[#031d44]">{item}</span>
+                  <Check className="ml-auto h-3.5 w-3.5 text-brand-600" />
                 </div>
               ))}
             </div>

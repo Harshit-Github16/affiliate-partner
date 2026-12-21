@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ArrowRight, Building2, CheckCircle2, ShieldCheck, Users } from 'lucide-react';
 import { apiRequest } from '@/lib/api-client';
+import { COMPANY_CATEGORIES } from '@/lib/constants';
 import { useToast } from '@/components/providers/AppProviders';
 import { Button, Input, Modal, Select } from '@/components/ui';
 
@@ -43,7 +44,7 @@ export default function CompanyOnboardingSection() {
       businessEmail: '',
       contactPerson: '',
       mobile: '',
-      category: '',
+      category: 'SaaS',
       expectedPartners: '',
       message: '',
     },
@@ -66,12 +67,12 @@ export default function CompanyOnboardingSection() {
   }
 
   return (
-    <section id="for-companies" className="bg-[#fdfdfd] py-20 lg:py-24">
+    <section id="for-companies" className="gp-bg-mist w-full border-b border-slate-200 py-20 lg:py-24">
       <div className="gp-section-container">
-        <div data-reveal className="gp-company-panel overflow-hidden rounded-lg border border-slate-800 bg-[#fdfdfd] text-[#031d44] shadow-[0_24px_70px_rgba(15,23,42,0.18)]">
+        <div data-reveal className="gp-company-panel overflow-hidden rounded-2xl border border-slate-200/90 bg-white text-[#031d44] shadow-[0_18px_50px_rgba(3,29,68,0.08)]">
           <div className="grid gap-10 px-6 py-10 sm:px-10 lg:grid-cols-[1.2fr_0.8fr] lg:px-14 lg:py-14">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">
                 <Building2 className="h-4 w-4" /> For companies
               </div>
               <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -81,10 +82,10 @@ export default function CompanyOnboardingSection() {
                 Tell us about your company. The Super Admin team will review your request and help provision a secure company workspace.
               </p>
               <Button
-                variant="secondary"
+                variant="primary"
                 size="lg"
                 onClick={openForm}
-                className="mt-7 border-white bg-[#fdfdfd] text-slate-950 shadow-none hover:bg-slate-100"
+                className="mt-7"
               >
                 Request company registration <ArrowRight className="h-4 w-4" />
               </Button>
@@ -95,8 +96,8 @@ export default function CompanyOnboardingSection() {
                 const Icon = benefit.icon;
                 return (
                   <div key={benefit.text} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-brand-50 px-4 py-3.5">
-                    <Icon className="h-4 w-4 shrink-0 text-brand-300" />
-                    <span className="text-sm text-slate-200">{benefit.text}</span>
+                    <Icon className="h-4 w-4 shrink-0 text-brand-600" />
+                    <span className="text-sm font-medium text-[#031d44]">{benefit.text}</span>
                   </div>
                 );
               })}
@@ -131,7 +132,13 @@ export default function CompanyOnboardingSection() {
               <Input label="Contact person" error={errors.contactPerson?.message} {...register('contactPerson')} />
               <Input label="Business email" type="email" error={errors.businessEmail?.message} {...register('businessEmail')} />
               <Input label="Mobile number" error={errors.mobile?.message} {...register('mobile')} />
-              <Input label="Business category" placeholder="SaaS, FinTech, EdTech..." error={errors.category?.message} {...register('category')} />
+              <Select label="Business category" error={errors.category?.message} {...register('category')}>
+                {COMPANY_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </Select>
               <Select label="Expected partners" error={errors.expectedPartners?.message} {...register('expectedPartners')}>
                 <option value="">Select an estimate</option>
                 <option value="1-25">1–25</option>
