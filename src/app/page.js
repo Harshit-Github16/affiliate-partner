@@ -4,8 +4,8 @@ import BrandMarquee from '@/components/landing/BrandMarquee';
 import PartnershipSections from '@/components/landing/PartnershipSections';
 import CompanyOnboardingSection from '@/components/landing/CompanyOnboardingSection';
 import Footer from '@/components/landing/Footer';
-import BackToTop from '@/components/landing/BackToTop';
 import DemoSection from '@/components/landing/DemoSection';
+import ChatPreview from '@/components/landing/ChatPreview';
 
 export default function HomePage() {
   return (
@@ -17,7 +17,7 @@ export default function HomePage() {
       <CompanyOnboardingSection />
       <DemoSection />
       <Footer />
-      <BackToTop />
+      <ChatPreview />
     </main>
   );
 }

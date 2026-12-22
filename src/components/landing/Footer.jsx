@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import BrandLogo from '@/components/ui/BrandLogo';
+import { Instagram, Linkedin, Youtube } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -14,6 +15,7 @@ export default function Footer() {
             <p className="text-sm leading-relaxed text-white/60">
               A better place for companies, creators, and affiliates to build partnerships and grow together.
             </p>
+            <div className="pt-3"><p className="text-xs font-semibold text-white">Follow us on social media</p><div className="mt-3 flex gap-2" aria-label="Social media links coming soon">{[{ name: 'Instagram', Icon: Instagram }, { name: 'LinkedIn', Icon: Linkedin }, { name: 'YouTube', Icon: Youtube }].map(({ name, Icon }) => <span key={name} title={`${name} — coming soon`} aria-label={`${name} coming soon`} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-[#dceacb]"><Icon className="h-4 w-4" aria-hidden="true" /></span>)}</div></div>
           </div>
 
           <div className="space-y-3 text-sm">
