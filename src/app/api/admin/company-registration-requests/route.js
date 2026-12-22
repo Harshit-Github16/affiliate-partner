@@ -15,6 +15,10 @@ export async function GET(req) {
     const filter = {};
 
     if (params.status) filter.status = params.status;
+    if (url.searchParams.get('setupPending') === 'true') {
+      filter.status = 'approved';
+      filter.setupCompanyId = null;
+    }
     if (params.search) {
       const regex = new RegExp(escapeRegex(params.search), 'i');
       filter.$or = [
@@ -26,6 +30,28 @@ export async function GET(req) {
     }
 
     await connectDB();
+    if (url.searchParams.get('setupPending') === 'true') {
+      // Older requests may have been provisioned manually, before request linking existed.
+      // Hide only an exact company-name, website and business-email match; do not
+      // mutate or automatically link records based on a potentially ambiguous match.
+      const [result] = await CompanyRegistrationRequest.aggregate([
+        { $match: filter },
+        { $lookup: {
+          from: 'companies',
+          let: { requestName: '$companyName', requestWebsite: '$website', requestEmail: '$businessEmail' },
+          pipeline: [{ $match: { $expr: { $and: [
+            { $eq: [{ $toLower: '$name' }, { $toLower: '$$requestName' }] },
+            { $eq: [{ $toLower: '$website' }, { $toLower: '$$requestWebsite' }] },
+            { $eq: [{ $toLower: '$businessEmail' }, { $toLower: '$$requestEmail' }] },
+          ] } } }, { $limit: 1 }],
+          as: 'existingCompany',
+        } },
+        { $match: { existingCompany: { $size: 0 } } },
+        { $sort: { createdAt: -1, _id: -1 } },
+        { $facet: { items: [{ $skip: params.skip }, { $limit: params.limit }, { $project: { existingCompany: 0 } }], count: [{ $count: 'total' }] } },
+      ]);
+      return successResponse({ items: result.items, pagination: buildPaginationMeta({ total: result.count[0]?.total || 0, page: params.page, limit: params.limit }) });
+    }
     const [items, total] = await Promise.all([
       CompanyRegistrationRequest.find(filter)
         .populate('reviewedBy', 'name email')

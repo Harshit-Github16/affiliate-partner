@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { href: '#companies', label: 'Partnerships' },
   { href: '#developers', label: 'For Developers' },
   { href: '#pricing', label: 'Pricing' },
+  { href: '#book-demo', label: 'Book a Demo' },
   { href: '#for-companies', label: 'For Companies' },
   { href: '#faq', label: 'FAQ' },
 ];

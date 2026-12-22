@@ -5,6 +5,7 @@ import PartnershipSections from '@/components/landing/PartnershipSections';
 import CompanyOnboardingSection from '@/components/landing/CompanyOnboardingSection';
 import Footer from '@/components/landing/Footer';
 import BackToTop from '@/components/landing/BackToTop';
+import DemoSection from '@/components/landing/DemoSection';
 
 export default function HomePage() {
   return (
@@ -14,6 +15,7 @@ export default function HomePage() {
       <BrandMarquee />
       <PartnershipSections />
       <CompanyOnboardingSection />
+      <DemoSection />
       <Footer />
       <BackToTop />
     </main>

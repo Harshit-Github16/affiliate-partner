@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Check, Copy, Eye, Pause, Play, Plus, Trash2 } from 'lucide-react';
+import { Check, Copy, Eye, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react';
 import { apiRequest } from '@/lib/api-client';
 import { COMPANY_CATEGORIES } from '@/lib/constants';
 import { useToast } from '@/components/providers/AppProviders';
@@ -38,6 +38,8 @@ export default function AdminCompaniesPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [createdResult, setCreatedResult] = useState(null);
   const [copiedField, setCopiedField] = useState('');
+  const [setupRequest, setSetupRequest] = useState(null);
+  const [requestPage, setRequestPage] = useState(1);
 
   function copyValue(label, text) {
     if (!text) return;
@@ -51,6 +53,10 @@ export default function AdminCompaniesPage() {
     queryFn: () =>
       apiRequest( `/api/admin/companies?page=${page}&limit=15&search=${encodeURIComponent(search)}&status=${status}`
       ), });
+  const { data: requestsData, isLoading: requestsLoading } = useQuery({
+    queryKey: ['admin', 'approved-company-requests', requestPage],
+    queryFn: () => apiRequest(`/api/admin/company-registration-requests?setupPending=true&page=${requestPage}&limit=15`),
+  });
 
   const {
     register,
@@ -77,11 +83,13 @@ export default function AdminCompaniesPage() {
 
   async function onCreate(values) {
     try {
-      const res = await apiRequest('/api/admin/companies', { method: 'POST', body: values });
+      const res = await apiRequest(setupRequest ? `/api/admin/company-registration-requests/${setupRequest._id}/setup` : '/api/admin/companies', { method: 'POST', body: values });
       setCreatedResult(res);
       queryClient.invalidateQueries({ queryKey: ['admin', 'companies'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'approved-company-requests'] });
       toast('Company and Company Admin provisioned');
       reset(); } catch (err) {
+      if (setupRequest) queryClient.invalidateQueries({ queryKey: ['admin', 'approved-company-requests'] });
       toast(err.message, 'error'); } }
 
   async function toggleStatus(company, nextStatus) {
@@ -100,6 +108,13 @@ export default function AdminCompaniesPage() {
       await queryClient.invalidateQueries({ queryKey: ['admin'] });
       toast('Company deleted');
     } catch (err) { toast(err.message, 'error'); }
+  }
+
+  function openRequestSetup(request) {
+    setSetupRequest(request);
+    setCreatedResult(null);
+    reset({ name: request.companyName, website: request.website, businessEmail: request.businessEmail, contactPerson: request.contactPerson, mobile: request.mobile, category: request.category, description: '', adminName: request.contactPerson, adminEmail: request.businessEmail, adminPassword: '', sendInviteOnly: true, isPublic: false });
+    setCreateOpen(true);
   }
 
   const columns = [
@@ -178,11 +193,24 @@ export default function AdminCompaniesPage() {
         <Button
           onClick={() => {
             setCreatedResult(null);
+            setSetupRequest(null);
+            reset({ name: '', website: 'https://', businessEmail: '', contactPerson: '', mobile: '', category: 'SaaS', description: '', adminName: '', adminEmail: '', adminPassword: '', sendInviteOnly: false, isPublic: false });
             setCreateOpen(true); }}
         >
           <Plus className="h-4 w-4" /> Register Company
         </Button>
       </div>
+
+      {(requestsLoading || requestsData?.items?.length > 0) && <div className="space-y-3">
+        <div><h2 className="text-base font-semibold">Approved requests awaiting setup</h2><p className="mt-1 text-xs text-slate-500">Complete the company admin details to create its workspace and login.</p></div>
+        <DataTable columns={[
+          { key: 'companyName', header: 'Company' },
+          { key: 'businessEmail', header: 'Business email' },
+          { key: 'category', header: 'Category' },
+          { key: 'setup', header: 'Status', render: (item) => item.setupStartedAt ? 'Setup needs review' : 'Setup pending' },
+          { key: 'action', header: 'Action', render: (item) => item.setupStartedAt ? <span className="text-xs text-slate-500">Check existing company before retrying</span> : <button type="button" className="gp-icon-action" title="Complete company setup" aria-label={`Complete setup for ${item.companyName}`} onClick={() => openRequestSetup(item)}><Pencil className="h-4 w-4" /></button> },
+        ]} rows={requestsData?.items || []} loading={requestsLoading} pagination={requestsData?.pagination} onPageChange={setRequestPage} />
+      </div>}
 
       <DataTable
         columns={columns}
@@ -209,7 +237,7 @@ export default function AdminCompaniesPage() {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Register New Company"
+        title={setupRequest ? 'Complete Company Setup' : 'Register New Company'}
         description="Creates company record, Company Admin user, default program, and SDK/S2S keys."
         size="lg"
       >
