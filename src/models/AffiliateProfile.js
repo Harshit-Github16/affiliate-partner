@@ -19,6 +19,9 @@ const AffiliateProfileSchema = new mongoose.Schema(
       linkedin: { type: String, trim: true, default: '' }, },
     payoutDetailsEncrypted: { type: String, default: null, select: false },
     payoutDetailsMasked: {
+      method: { type: String, default: 'india' },
+      bankCountry: { type: String, default: '' },
+      currency: { type: String, default: '' },
       accountHolderName: { type: String, default: '' },
       bankAccountLast4: { type: String, default: '' },
       ifsc: { type: String, default: '' },

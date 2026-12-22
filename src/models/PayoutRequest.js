@@ -16,6 +16,9 @@ const PayoutRequestSchema = new mongoose.Schema(
       index: true, },
     payoutDetailsSnapshotEncrypted: { type: String, required: true, select: false },
     payoutDetailsMasked: {
+      method: { type: String, default: 'india' },
+      bankCountry: { type: String, default: '' },
+      currency: { type: String, default: '' },
       accountHolderName: { type: String, default: '' },
       bankAccountLast4: { type: String, default: '' },
       ifsc: { type: String, default: '' },

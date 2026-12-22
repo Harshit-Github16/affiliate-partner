@@ -28,13 +28,16 @@ export function maskPayoutDetails(details) {
   const pan = String(details.pan || '');
 
   return {
+    method: details.method || 'india',
+    bankCountry: details.method === 'international' ? details.bankCountry : '',
+    currency: details.method === 'international' ? details.currency : '',
     accountHolderName: details.accountHolderName || '',
     bankAccountLast4: last4 ? `••••${last4}` : '',
-    ifsc: details.ifsc || '',
-    upiIdMasked: upi && atIdx > 0 ? `${upi.slice(0, Math.min(3, atIdx))}***${upi.slice(atIdx)}` : '',
-    panMasked: pan.length >= 6 ? `${pan.slice(0, 2)}••••${pan.slice(-2)}` : '',
+    ifsc: details.method === 'international' ? '' : details.ifsc || '',
+    upiIdMasked: details.method !== 'international' && upi && atIdx > 0 ? `${upi.slice(0, Math.min(3, atIdx))}***${upi.slice(atIdx)}` : '',
+    panMasked: details.method !== 'international' && pan.length >= 6 ? `${pan.slice(0, 2)}••••${pan.slice(-2)}` : '',
     hasPayoutDetails: Boolean(
-      details.accountHolderName && ((acct.length >= 6 && details.ifsc) || upi.includes('@'))
+      details.accountHolderName && (details.method === 'international' ? acct.length >= 6 && details.swiftCode && details.bankCountry && details.currency : (acct.length >= 6 && details.ifsc) || upi.includes('@'))
     ), };
 }
 
@@ -74,6 +77,8 @@ export async function requestAffiliatePayout({
   if (!company) throw new NotFoundError('Company not found');
   if (!profile || !profile.payoutDetailsEncrypted) {
     throw new ValidationError('Please configure your bank/payout details before requesting a payout'); }
+  if (profile.payoutDetailsMasked?.method === 'international') {
+    throw new ValidationError('International payouts are not yet available. Please contact support before requesting a payout.'); }
 
   const minPayoutMinor = company.settings?.minPayoutMinor ?? 50000;
   if (balance.availableMinor < minPayoutMinor) {

@@ -303,7 +303,7 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-white/60 transition-colors hover:bg-[#3a4241] hover:text-white"
+            className="rounded-lg p-1.5 text-[#65766a] transition-colors hover:bg-[#edf4e9] hover:text-[#36553a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#668c4b]"
           >
             <X className="h-4 w-4" />
           </button>

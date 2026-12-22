@@ -79,16 +79,22 @@ export const updateAffiliateProfileSchema = z.object({
 
 export const updateAffiliatePayoutDetailsSchema = z
   .object({
+    method: z.enum(['india', 'international']).default('india'),
     accountHolderName: z.string().trim().min(2, 'Account holder name is required').max(120),
-    bankAccountNumber: z.string().trim().max(32).optional().default(''),
+    bankAccountNumber: z.string().trim().max(34).optional().default(''),
     ifsc: z.string().trim().max(20).toUpperCase().optional().default(''),
     upiId: z.string().trim().max(100).optional().default(''),
-    pan: z.string().trim().max(20).toUpperCase().optional().default(''), })
+    pan: z.string().trim().max(20).toUpperCase().optional().default(''),
+    bankCountry: z.string().trim().max(80).optional().default(''),
+    bankName: z.string().trim().max(140).optional().default(''),
+    swiftCode: z.string().trim().max(11).toUpperCase().optional().default(''),
+    currency: z.string().trim().max(3).toUpperCase().optional().default(''), })
   .refine(
     (data) =>
-      (data.bankAccountNumber.length >= 6 && data.ifsc.length >= 4) ||
-      data.upiId.includes('@'),
+      data.method === 'international'
+        ? data.bankCountry.length >= 2 && data.bankName.length >= 2 && /^[A-Z0-9]{6,34}$/.test(data.bankAccountNumber.replace(/\s/g, '').toUpperCase()) && /^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(data.swiftCode) && /^[A-Z]{3}$/.test(data.currency)
+        : (data.bankAccountNumber.length >= 6 && data.ifsc.length >= 4) || data.upiId.includes('@'),
     {
-      message: 'Provide valid Bank Account + IFSC or a valid UPI ID (e.g. name@bank)',
+      message: 'Enter valid bank details, including country, currency and SWIFT/BIC for international transfers.',
       path: ['bankAccountNumber'], }
   );

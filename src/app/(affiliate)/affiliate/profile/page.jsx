@@ -17,6 +17,7 @@ export default function AffiliateProfilePage() {
 
   const [profileForm, setProfileForm] = useState(null);
   const [payoutForm, setPayoutForm] = useState({
+    method: 'india', bankCountry: '', bankName: '', swiftCode: '', currency: '',
     accountHolderName: '',
     bankAccountNumber: '',
     ifsc: '',
@@ -71,6 +72,7 @@ export default function AffiliateProfilePage() {
         body: payoutForm, });
       queryClient.invalidateQueries({ queryKey: ['affiliate', 'profile'] });
       setPayoutForm({
+        method: payoutForm.method, bankCountry: '', bankName: '', swiftCode: '', currency: '',
         accountHolderName: '',
         bankAccountNumber: '',
         ifsc: '',
@@ -169,17 +171,19 @@ export default function AffiliateProfilePage() {
       <Card className="p-5 space-y-4">
         <div className="flex items-center gap-2">
           <Shield className="h-4 w-4 text-emerald-600" />
-          <h2 className="text-sm font-semibold">Bank & Tax Details (Encrypted at Rest)</h2>
+          <h2 className="text-sm font-semibold">Payout Details (Encrypted at Rest)</h2>
         </div>
 
         {masked?.hasPayoutDetails && (
           <div className="rounded-lg bg-slate-50 p-3 text-xs space-y-1 ">
             <p><strong>Saved Account:</strong> {masked.accountHolderName} ({masked.bankAccountLast4})</p>
-            <p><strong>IFSC:</strong> {masked.ifsc} · <strong>UPI:</strong> {masked.upiIdMasked || '—'} · <strong>PAN:</strong> {masked.panMasked || '—'}</p>
+            {masked.method === 'international' ? <p><strong>International bank:</strong> {masked.bankCountry} · {masked.currency}</p> : <p><strong>IFSC:</strong> {masked.ifsc || '—'} · <strong>UPI:</strong> {masked.upiIdMasked || '—'} · <strong>PAN:</strong> {masked.panMasked || '—'}</p>}
           </div>
         )}
 
         <form onSubmit={savePayoutDetails} className="space-y-3">
+          <Select label="Payout method" value={payoutForm.method} onChange={(e) => setPayoutForm((s) => ({ ...s, method: e.target.value }))}><option value="india">India · Bank / UPI</option><option value="international">International bank transfer</option></Select>
+          {payoutForm.method === 'international' && <p className="text-xs leading-5 text-[#65766a]">You can save international bank details now. International payouts are not yet available.</p>}
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
               label="Account Holder Name"
@@ -188,14 +192,20 @@ export default function AffiliateProfilePage() {
               onChange={(e) => setPayoutForm((s) => ({ ...s, accountHolderName: e.target.value }))}
             />
             <Input
-              label="Bank Account Number"
-              required
+              label={payoutForm.method === 'international' ? 'Account Number / IBAN' : 'Bank Account Number'}
+              required={payoutForm.method === 'international'}
+              maxLength={34}
               value={payoutForm.bankAccountNumber}
               onChange={(e) => setPayoutForm((s) => ({ ...s, bankAccountNumber: e.target.value }))}
             />
+            {payoutForm.method === 'international' ? <>
+              <Input label="Bank country" required maxLength={80} value={payoutForm.bankCountry} onChange={(e) => setPayoutForm((s) => ({ ...s, bankCountry: e.target.value }))} placeholder="e.g. United Kingdom" />
+              <Input label="Bank name" required maxLength={140} value={payoutForm.bankName} onChange={(e) => setPayoutForm((s) => ({ ...s, bankName: e.target.value }))} />
+              <Input label="SWIFT / BIC" required maxLength={11} value={payoutForm.swiftCode} onChange={(e) => setPayoutForm((s) => ({ ...s, swiftCode: e.target.value.toUpperCase() }))} />
+              <Input label="Account currency" required maxLength={3} value={payoutForm.currency} onChange={(e) => setPayoutForm((s) => ({ ...s, currency: e.target.value.toUpperCase() }))} placeholder="e.g. USD" />
+            </> : <>
             <Input
               label="IFSC Code"
-              required
               value={payoutForm.ifsc}
               onChange={(e) => setPayoutForm((s) => ({ ...s, ifsc: e.target.value.toUpperCase() }))}
             />
@@ -209,6 +219,7 @@ export default function AffiliateProfilePage() {
               value={payoutForm.pan}
               onChange={(e) => setPayoutForm((s) => ({ ...s, pan: e.target.value.toUpperCase() }))}
             />
+            </>}
           </div>
           <Button type="submit" loading={savingPayout}>
             Update Encrypted Payout Details

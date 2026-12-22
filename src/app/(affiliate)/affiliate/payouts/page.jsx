@@ -17,6 +17,7 @@ export default function AffiliatePayoutsPage() {
   const [bankModalOpen, setBankModalOpen] = useState(false);
   const [savingBank, setSavingBank] = useState(false);
   const [bankForm, setBankForm] = useState({
+    method: 'india', bankCountry: '', bankName: '', swiftCode: '', currency: '',
     accountHolderName: '',
     bankAccountNumber: '',
     ifsc: '',
@@ -69,6 +70,7 @@ export default function AffiliatePayoutsPage() {
       toast('Bank & UPI details securely saved!');
       setBankModalOpen(false);
       setBankForm({
+        method: 'india', bankCountry: '', bankName: '', swiftCode: '', currency: '',
         accountHolderName: '',
         bankAccountNumber: '',
         ifsc: '',
@@ -148,7 +150,7 @@ export default function AffiliatePayoutsPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                <h2 className="text-sm font-semibold">Bank &amp; UPI Account Details</h2>
+                <h2 className="text-sm font-semibold">Payout account details</h2>
               </div>
               <StatusBadge status={hasPayoutDetails ? 'active' : 'pending_setup'} />
             </div>
@@ -163,10 +165,11 @@ export default function AffiliatePayoutsPage() {
                   <div className="flex justify-between">
                     <span className="text-slate-500">Bank Account</span>
                     <span className="font-mono text-slate-900">
-                      {masked.bankAccountLast4} ({masked.ifsc})
+                      {masked.bankAccountLast4}{masked.ifsc ? ` (${masked.ifsc})` : ''}
                     </span>
                   </div>
                 )}
+                {masked.method === 'international' && <p className="text-[#65766a]">International bank · {masked.bankCountry} · {masked.currency}. International payouts are not available yet.</p>}
                 {masked.upiIdMasked && (
                   <div className="flex justify-between">
                     <span className="text-slate-500">UPI ID</span>
@@ -322,10 +325,11 @@ export default function AffiliatePayoutsPage() {
       <Modal
         open={bankModalOpen}
         onClose={() => setBankModalOpen(false)}
-        title="Add Bank & UPI Details"
-        description="Your financial information is encrypted with AES-256-GCM at rest."
+        title="Payout details"
+        description="Your financial information is encrypted at rest."
       >
         <form onSubmit={handleSaveBankDetails} className="space-y-3.5">
+          <Select label="Payout method" value={bankForm.method} onChange={(e) => setBankForm((s) => ({ ...s, method: e.target.value }))}><option value="india">India · Bank / UPI</option><option value="international">International bank transfer</option></Select>
           <Input
             label="Account Holder Name"
             required
@@ -333,6 +337,16 @@ export default function AffiliatePayoutsPage() {
             onChange={(e) => setBankForm((s) => ({ ...s, accountHolderName: e.target.value }))}
             placeholder="Harshit Sharma"
           />
+          {bankForm.method === 'international' ? <>
+            <p className="text-xs leading-5 text-[#65766a]">You can save international bank details now. International payouts are not yet available.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input label="Bank country" required maxLength={80} value={bankForm.bankCountry} onChange={(e) => setBankForm((s) => ({ ...s, bankCountry: e.target.value }))} placeholder="e.g. United Kingdom" />
+              <Input label="Bank name" required maxLength={140} value={bankForm.bankName} onChange={(e) => setBankForm((s) => ({ ...s, bankName: e.target.value }))} />
+              <Input label="Account number / IBAN" required maxLength={34} value={bankForm.bankAccountNumber} onChange={(e) => setBankForm((s) => ({ ...s, bankAccountNumber: e.target.value }))} />
+              <Input label="SWIFT / BIC" required maxLength={11} value={bankForm.swiftCode} onChange={(e) => setBankForm((s) => ({ ...s, swiftCode: e.target.value.toUpperCase() }))} />
+              <Input label="Account currency" required maxLength={3} value={bankForm.currency} onChange={(e) => setBankForm((s) => ({ ...s, currency: e.target.value.toUpperCase() }))} placeholder="e.g. USD" />
+            </div>
+          </> : <>
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
               label="Bank Account Number"
@@ -361,12 +375,13 @@ export default function AffiliatePayoutsPage() {
               placeholder="ABCDE1234F"
             />
           </div>
+          </>}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setBankModalOpen(false)}>
               Cancel
             </Button>
             <Button type="submit" loading={savingBank}>
-              Save Bank &amp; UPI Details
+              Save payout details
             </Button>
           </div>
         </form>

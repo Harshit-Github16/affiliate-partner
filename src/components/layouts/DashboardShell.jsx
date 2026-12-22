@@ -267,11 +267,11 @@ export default function DashboardShell({
                 type="button"
                 onClick={() => setNotifOpen((v) => !v)}
                 aria-label="Notifications"
-                className="relative rounded-xl p-2 text-white/65 transition-colors duration-150 hover:bg-[#273332] hover:text-white"
+                className="relative rounded-lg p-2 text-[#65766a] transition-colors duration-150 hover:bg-[#edf4e9] hover:text-[#36553a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#668c4b]"
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-white ring-2 ring-[#142423]" />
+                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#668c4b] ring-2 ring-white" />
                 )}
               </button>
 
