@@ -6,6 +6,7 @@ import { apiRequest } from '@/lib/api-client';
 import { COMPANY_CATEGORIES } from '@/lib/constants';
 import { useToast } from '@/components/providers/AppProviders';
 import { Button, Card, Input, Select } from '@/components/ui';
+import CompanyPaymentTerms from '@/components/CompanyPaymentTerms';
 
 export default function CompanySettingsPage() {
   const { toast } = useToast();
@@ -69,6 +70,7 @@ export default function CompanySettingsPage() {
         </p>
       </div>
 
+      <CompanyPaymentTerms />
       <Card className="p-5">
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">

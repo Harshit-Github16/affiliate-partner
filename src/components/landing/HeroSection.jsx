@@ -11,14 +11,19 @@ export default function HeroSection() {
   return (
     <section className="relative overflow-hidden bg-[#f5f5f0] pb-16 text-[#16241f] sm:pb-24">
       <div className="gp-section-container mx-auto max-w-[1440px]">
-        <div data-hero-copy className="grid min-h-[min(620px,calc(100svh-4rem))] content-center items-end gap-10 py-20 sm:py-24 lg:min-h-[min(740px,calc(100svh-4rem))] lg:grid-cols-[1.2fr_0.8fr] lg:gap-20 lg:py-28">
+        <div data-hero-copy className="grid min-h-[min(620px,calc(100svh-4rem))] content-center items-center gap-10 py-16 sm:py-24 lg:min-h-[min(740px,calc(100svh-4rem))] lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:py-24">
           <div>
             <p className="mb-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#496252]"><span className="h-2 w-2 rounded-full bg-[#96c55f]" /> Partnership growth, made simpler</p>
             <h1 className="max-w-4xl text-5xl font-semibold leading-[1.02] tracking-[-0.055em] text-[#16241f] sm:text-6xl lg:text-[80px]">Better partnerships.<br /><span className="text-[#668c4b]">Bigger possibilities.</span></h1>
+            <div className="mt-8 flex flex-wrap gap-3"><a href="#for-companies" className="inline-flex min-h-12 items-center gap-3 rounded-md bg-[#1c3025] px-6 text-sm font-semibold text-white transition hover:bg-[#3c5c41]">Get started <ArrowRight className="h-4 w-4" /></a><Link href="/register" className="inline-flex min-h-12 items-center gap-3 rounded-md border border-[#aab8aa] px-6 text-sm font-semibold text-[#1c3025] transition hover:bg-white">Join as a partner <ArrowUpRight className="h-4 w-4" /></Link></div>
           </div>
-          <div className="max-w-md lg:pb-2">
-            <p className="text-base leading-7 text-[#59685d] sm:text-lg">GrowPartner brings companies, creators, and affiliates together to build partnerships and track the growth they create.</p>
-            <div className="mt-7 flex flex-wrap gap-3"><a href="#for-companies" className="inline-flex min-h-12 items-center gap-3 rounded-md bg-[#1c3025] px-6 text-sm font-semibold text-white transition hover:bg-[#3c5c41]">Get started <ArrowRight className="h-4 w-4" /></a><Link href="/register" className="inline-flex min-h-12 items-center gap-3 rounded-md border border-[#aab8aa] px-6 text-sm font-semibold text-[#1c3025] transition hover:bg-white">Join as a partner <ArrowUpRight className="h-4 w-4" /></Link></div>
+          <div className="relative isolate py-7 pl-4 pr-6 sm:py-10 sm:pl-6 sm:pr-10">
+            <div aria-hidden="true" className="absolute inset-y-0 right-0 w-[78%] rounded-[6px] bg-[#cbdcb9]" />
+            <div className="relative aspect-[16/10] overflow-hidden rounded-[6px] bg-[#e4eae0] shadow-[0_24px_60px_rgba(28,48,37,0.16)]">
+              <video className="h-full w-full object-cover" autoPlay muted loop playsInline preload="metadata" aria-label="Partnerships in motion">
+                <source src="/videos/partner-hero.mp4" type="video/mp4" />
+              </video>
+            </div>
           </div>
         </div>
 

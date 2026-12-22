@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Check, CircleDollarSign, Link2, UsersRound } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, CircleDollarSign, Link2, Star, UsersRound } from 'lucide-react';
 
 const capabilities = [
   { number: '01', icon: UsersRound, title: 'Find the right partners', copy: 'Connect your brand with affiliates and creators who understand your audience.' },
@@ -18,6 +18,20 @@ const questions = [
   ['How do companies get started?', 'Send a company registration request. Our team will review your details and contact you about setting up your workspace.'],
   ['How are commissions calculated?', 'Companies can configure fixed or percentage commission terms for partners. Earnings depend on the program terms and tracked conversions.'],
   ['How are partners paid?', 'Payout timing and payment method depend on the company’s program terms and the payment arrangements available for that partnership.'],
+];
+const testimonials = [
+  { name: 'Aarav Mehta', role: 'CEO, Sample SaaS Company', quote: 'Having our partner activity in one place makes it much easier to see where our program is growing.' },
+  { name: 'Priya Sharma', role: 'Content Creator', quote: 'I can focus on creating useful content while keeping my partnerships and referral activity organised.' },
+  { name: 'Rohan Kapoor', role: 'Affiliate Partner', quote: 'A clear view of my links and referrals helps me understand how my promotions are performing.' },
+  { name: 'Ananya Rao', role: 'Founder, Sample D2C Brand', quote: 'A thoughtful partner program starts with good relationships and a simple way to manage them.' },
+  { name: 'Karan Malhotra', role: 'Finance Influencer', quote: 'Finding programs that fit my audience is an important part of building trust with my community.' },
+  { name: 'Neha Gupta', role: 'Partnerships Manager', quote: 'Bringing applications, partners and results together gives our team a clearer picture of the program.' },
+  { name: 'Vikram Sethi', role: 'CEO, Sample EdTech Company', quote: 'The right partnerships can introduce your business to audiences you would not reach on your own.' },
+  { name: 'Ishita Verma', role: 'Lifestyle Creator', quote: 'It is helpful to have one place to follow the brands I work with and the results we create.' },
+  { name: 'Aditya Nair', role: 'Affiliate Marketer', quote: 'Understanding which referrals lead to conversions helps me plan my next campaign with confidence.' },
+  { name: 'Meera Joshi', role: 'Marketing Lead', quote: 'A well-organised workspace makes it easier to keep partner conversations and progress moving.' },
+  { name: 'Kabir Arora', role: 'Tech Publisher', quote: 'I look for partnerships that feel relevant to my readers and give me a clear way to track activity.' },
+  { name: 'Sara Khan', role: 'GrowPartner User', quote: 'Simple tools and clear information make managing day-to-day partnership work much more approachable.' },
 ];
 
 function ImagePlaceholder({ label, className = '' }) {
@@ -46,21 +60,57 @@ export default function PartnershipSections() {
           <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#d1dfca] bg-white px-4 py-2 text-xs font-medium text-[#496252]"><span className="h-1.5 w-1.5 rounded-full bg-[#83a970]" /> Monthly company plans</span>
         </div>
         <div data-stagger className="mt-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {plans.map((plan) => <article key={plan.name} className={`group flex min-h-[360px] flex-col rounded-xl border p-7 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(28,48,37,.09)] ${plan.name === 'Growth' ? 'border-[#a6be9c] bg-[#edf4e8]' : 'border-[#dce4d8] bg-white'}`}>
-            <div className="flex items-center justify-between"><span className="text-xs font-semibold uppercase tracking-[0.15em] text-[#64845c]">{plan.name}</span><span className="font-mono text-xs text-[#a1afa1]">{plan.number}</span></div>
-            <div className="mt-8 flex items-baseline gap-1"><span className="text-[36px] font-semibold tracking-[-0.045em] text-[#16241f]">{plan.price}</span>{plan.price !== 'Custom' && <span className="text-sm text-[#7b897d]">/mo</span>}</div>
-            <p className="mt-3 min-h-[42px] text-sm leading-6 text-[#758278]">{plan.description}</p>
-            <div className="my-6 h-px bg-[#e0e8dd]" />
-            <p className="flex items-start gap-2.5 text-sm font-medium text-[#405346]"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e5efdf]"><Check className="h-3 w-3 text-[#4e7747]" /></span>{plan.detail}</p>
-            <a href="#for-companies" className={`mt-auto flex min-h-11 items-center justify-between rounded-md px-4 text-sm font-semibold transition ${plan.name === 'Growth' ? 'bg-[#1c3025] text-white hover:bg-[#3c5c41]' : 'border border-[#d6e1d2] bg-white text-[#1c3025] hover:border-[#94ad8c] hover:bg-[#f7faf5]'}`}>{plan.name === 'Enterprise' ? 'Talk to our team' : 'Request registration'} <ArrowUpRight className="h-4 w-4" /></a>
+          {plans.map((plan) => <article key={plan.name} className={`group relative flex min-h-[410px] flex-col overflow-hidden rounded-lg border p-7 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(28,48,37,.09)] ${plan.name === 'Growth' ? 'border-[#91ae84] bg-[#eaf2e5] shadow-[0_12px_32px_rgba(49,82,43,.09)]' : 'border-[#dce4d8] bg-white'}`}>
+            <div className="flex min-h-7 items-center justify-between gap-2"><span className="text-xs font-semibold uppercase tracking-[0.15em] text-[#64845c]">{plan.name}</span>{plan.name === 'Growth' ? <span className="rounded-full bg-[#d1e4c7] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#365c35]">Recommended</span> : <span className="font-mono text-xs text-[#a1afa1]">{plan.number} / 04</span>}</div>
+            <div className="mt-8 flex items-baseline gap-1.5"><span className="text-[38px] font-semibold tracking-[-0.055em] text-[#16241f]">{plan.price}</span>{plan.price !== 'Custom' && <span className="text-sm text-[#7b897d]">/ month</span>}</div>
+            <p className="mt-3 min-h-[48px] text-sm leading-6 text-[#758278]">{plan.description}</p>
+            <div className="my-6 h-px bg-[#dce7d7]" />
+            <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-[#81947e]">Partner capacity</p>
+            <p className="mt-4 flex items-start gap-2.5 text-sm font-medium text-[#405346]"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e1eedb]"><Check className="h-3 w-3 text-[#4e7747]" /></span>{plan.detail}</p>
+            <a href="#for-companies" className={`mt-auto flex min-h-12 items-center justify-between rounded-md px-4 text-sm font-semibold transition ${plan.name === 'Growth' ? 'bg-[#1c3025] text-white hover:bg-[#3c5c41]' : 'border border-[#d6e1d2] bg-white text-[#1c3025] hover:border-[#94ad8c] hover:bg-[#f7faf5]'}`}>{plan.name === 'Enterprise' ? 'Talk to our team' : 'Request registration'} <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></a>
           </article>)}
         </div>
         <p className="mt-6 text-xs leading-5 text-[#788579]">Affiliate commissions are separate. Applicable taxes and payment-provider charges, if any, are additional.</p>
       </div>
     </section>
 
+    <section id="testimonials" className="bg-white py-20 text-[#16241f] sm:py-28">
+      <div className="gp-section-container mx-auto max-w-[1440px]">
+        <div data-reveal className="grid gap-5 lg:grid-cols-[1fr_0.5fr] lg:items-end"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Better together</p><h2 className="mt-5 max-w-2xl text-4xl font-semibold leading-[1.06] tracking-[-0.045em] sm:text-5xl">What people are saying.</h2></div><p className="max-w-md text-sm leading-7 text-[#66746a]">Perspectives from the people behind great partnerships.</p></div>
+        <p className="mt-6 text-xs text-[#788579]">Sample reviews for illustration; not actual customer testimonials.</p>
+        <div className="gp-testimonials-marquee mt-8 overflow-hidden pb-5" tabIndex={0} aria-label="Sample partner reviews">
+          <div className="gp-testimonials-track">
+          {[0, 1].map((copy) => <div key={copy} className="gp-testimonials-group" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {testimonials.map((review) => <article key={review.name} className="gp-testimonial-card flex min-h-[270px] flex-col rounded-lg border border-[#dce4d8] bg-[#fafbf8] p-6 sm:p-7">
+            <div className="flex gap-1 text-[#668c4b]" aria-label="Example rating: 5 out of 5 stars">{Array.from({ length: 5 }, (_, index) => <Star key={index} className="h-4 w-4 fill-current" aria-hidden="true" />)}</div>
+            <blockquote className="mt-6 flex-1 text-base font-medium leading-7 tracking-[-0.01em] text-[#273b2e]">“{review.quote}”</blockquote>
+            <div className="mt-7 flex items-center gap-3 border-t border-[#e4ebe0] pt-5"><div aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8f0e2] text-xs font-semibold text-[#527647]">{review.name.split(' ').map((word) => word[0]).join('')}</div><div><p className="text-sm font-semibold text-[#23362a]">{review.name}</p><p className="mt-1 text-xs text-[#768678]">{review.role}</p></div></div>
+          </article>)}
+          </div>)}
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-[#788579]">Hover or focus to pause reviews.</p>
+      </div>
+    </section>
+
     <section id="faq" className="bg-[#f0f3ed] py-20 text-[#16241f] sm:py-28"><div className="gp-section-container mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20"><div data-reveal><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Good to know</p><h2 className="mt-5 text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">Questions? Start here.</h2><p className="mt-5 text-sm leading-6 text-[#66746a]">Everything you need to know to begin building better partnerships.</p></div><div className="border-t border-[#cbd5c7]">{questions.map(([question,answer]) => <details key={question} className="group border-b border-[#cbd5c7]"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-6 text-base font-semibold [&::-webkit-details-marker]:hidden">{question}<span className="text-2xl font-light group-open:rotate-45">+</span></summary><p className="max-w-2xl pb-6 text-sm leading-7 text-[#66746a]">{answer}</p></details>)}</div></div></section>
 
-    <section className="bg-[#dceacb] py-20 text-[#16241f] sm:py-24"><div className="gp-section-container mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-8"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Grow together</p><h2 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.06] tracking-[-0.045em] sm:text-5xl">Your next great partnership starts here.</h2></div><Link href="/register" className="gp-landing-cta"><span>Join as a partner</span><span className="gp-landing-cta-icon" aria-hidden="true"><ArrowUpRight className="h-4 w-4" /></span></Link></div></section>
+    <section className="overflow-hidden bg-[#e7efdf] py-20 text-[#16241f] sm:py-28">
+      <div className="gp-section-container mx-auto max-w-[1440px]">
+        <div data-reveal className="grid gap-12 lg:grid-cols-[1fr_0.42fr] lg:items-end lg:gap-20">
+          <div>
+            <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]"><span className="h-px w-8 bg-[#82a274]" /> For creators &amp; partners</p>
+            <h2 className="mt-7 max-w-4xl text-4xl font-semibold leading-[1.04] tracking-[-0.05em] sm:text-5xl lg:text-6xl">Your influence can open <span className="text-[#668c4b]">new doors.</span></h2>
+          </div>
+          <div className="max-w-md border-t border-[#bbceb2] pt-6 lg:mb-1">
+            <p className="text-base leading-7 text-[#596e5a]">Find brands that fit your audience, share what you love and follow the results you create.</p>
+            <Link href="/register" className="gp-landing-cta mt-7"><span>Join as a partner</span><span className="gp-landing-cta-icon" aria-hidden="true"><ArrowUpRight className="h-4 w-4" /></span></Link>
+          </div>
+        </div>
+        <div data-stagger className="mt-16 grid grid-cols-1 gap-4 border-t border-[#bbceb2] pt-6 sm:grid-cols-3 sm:gap-8 lg:mt-20">
+          {['Discover the right brands', 'Share with your audience', 'Track your growth'].map((item, index) => <div key={item} className="flex items-center gap-3 text-sm font-medium text-[#405b42]"><span className="font-mono text-xs text-[#7d9b72]">0{index + 1}</span><span>{item}</span></div>)}
+        </div>
+      </div>
+    </section>
   </>;
 }

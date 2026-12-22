@@ -9,6 +9,7 @@ import { apiRequest } from '@/lib/api-client';
 import { COMPANY_CATEGORIES } from '@/lib/constants';
 import { useToast } from '@/components/providers/AppProviders';
 import { Button, Input, Modal, Select } from '@/components/ui';
+import CompanyPaymentTerms from '@/components/CompanyPaymentTerms';
 
 const schema = z.object({
   companyName: z.string().min(2, 'Company name is required'),
@@ -22,9 +23,9 @@ const schema = z.object({
 });
 
 const BENEFITS = [
-  { icon: Users, text: 'Bring your partners together in one workspace' },
-  { icon: ShieldCheck, text: 'Review applications and manage your program' },
-  { icon: CheckCircle2, text: 'Keep track of referrals and commissions' },
+  { icon: Users, title: 'Bring your network together', text: 'Manage your partners from one workspace.' },
+  { icon: ShieldCheck, title: 'Build the right relationships', text: 'Review applications and manage your program.' },
+  { icon: CheckCircle2, title: 'See the impact', text: 'Follow referrals and commission records.' },
 ];
 
 export default function CompanyOnboardingSection() {
@@ -67,44 +68,48 @@ export default function CompanyOnboardingSection() {
   }
 
   return (
-    <section id="for-companies" className="w-full bg-[#f7f8f4] py-20 text-[#16241f] lg:py-24">
+    <section id="for-companies" className="w-full bg-[#f7f8f4] py-20 text-[#16241f] sm:py-28">
       <div className="gp-section-container mx-auto max-w-[1440px]">
         <div
           data-reveal
-          className="overflow-hidden rounded-md border border-[#ced8cb] bg-white text-[#16241f]"
+          className="overflow-hidden rounded-lg border border-[#d9e2d5] bg-white text-[#16241f] shadow-[0_18px_60px_rgba(38,61,40,0.05)]"
         >
-          <div className="grid gap-10 px-6 py-10 sm:px-10 lg:grid-cols-[1.2fr_0.8fr] lg:px-14 lg:py-14">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#668c4b]">
-                <Building2 className="h-3.5 w-3.5" /> For Companies
+          <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="px-6 py-10 sm:px-10 sm:py-14 lg:px-16 lg:py-20">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#dce8d8] bg-[#f6f9f3] px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#668c4b]">
+                <Building2 className="h-3.5 w-3.5" /> For companies
               </div>
-              <h2 className="mt-5 text-3xl font-semibold tracking-[-0.03em] text-[#16241f] sm:text-4xl">
-                Ready to build your partner program?
+              <h2 className="mt-7 max-w-xl text-4xl font-semibold leading-[1.08] tracking-[-0.045em] text-[#16241f] sm:text-5xl">
+                Build a program that grows with you.
               </h2>
-              <p className="mt-4 max-w-xl text-base leading-7 text-[#66746a]">
-                Tell us about your company and our team will review your request and help you get started.
+              <p className="mt-6 max-w-lg text-base leading-7 text-[#66746a]">
+                Bring your brand and partners together. Tell us about your company and our team will help you get started.
               </p>
-              <button type="button" onClick={openForm} className="gp-landing-cta mt-8">
+              <button type="button" onClick={openForm} className="gp-landing-cta mt-9">
                 <span>Request company registration</span>
                 <span className="gp-landing-cta-icon" aria-hidden="true"><ArrowRight className="h-4 w-4" /></span>
               </button>
             </div>
 
-            <div data-stagger className="space-y-3 lg:self-center">
-              {BENEFITS.map((benefit) => {
+            <div data-stagger className="border-t border-[#e2eae0] bg-[#f3f7f0] px-6 py-10 sm:px-10 sm:py-14 lg:border-l lg:border-t-0 lg:px-14 lg:py-20">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#78906d]">A better way to partner</p>
+              <div className="mt-5 divide-y divide-[#d9e5d5]">
+              {BENEFITS.map((benefit, index) => {
                 const Icon = benefit.icon;
                 return (
                   <div
-                    key={benefit.text}
-                    className="flex items-center gap-3.5 rounded-md border border-[#dce3d9] bg-[#fafbf8] px-4 py-4"
+                    key={benefit.title}
+                    className="flex items-start gap-4 py-6"
                   >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#e9eee4] text-[#496252]">
-                      <Icon className="h-4 w-4" />
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-[#dce8d8] bg-white text-[#64845c]">
+                      <Icon className="h-5 w-5" />
                     </div>
-                    <span className="text-sm font-medium text-[#16241f]">{benefit.text}</span>
+                    <div className="min-w-0 flex-1"><h3 className="text-base font-semibold tracking-[-0.02em] text-[#243a2a]">{benefit.title}</h3><p className="mt-1 text-sm leading-6 text-[#6d7e70]">{benefit.text}</p></div>
+                    <span className="pt-1 font-mono text-xs text-[#91a58d]">0{index + 1}</span>
                   </div>
                 );
               })}
+              </div>
             </div>
           </div>
         </div>
@@ -163,6 +168,7 @@ export default function CompanyOnboardingSection() {
                 {...register('message')}
               />
             </div>
+            <CompanyPaymentTerms />
             <div className="flex justify-end gap-2.5 border-t border-[#3a4241] pt-4">
               <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
               <Button variant="contrast" type="submit" loading={isSubmitting}>Submit request</Button>

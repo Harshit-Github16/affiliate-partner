@@ -3,7 +3,10 @@ import BrandLogo from '@/components/ui/BrandLogo';
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-[#3a5241] bg-[#1c3025] py-14 text-white">
+    <footer className="relative w-full bg-[#1c3025] pb-14 pt-10 text-white">
+      <svg aria-hidden="true" className="pointer-events-none absolute bottom-full left-0 h-10 w-full bg-[#f7f8f4] sm:h-14" viewBox="0 0 1440 64" preserveAspectRatio="none">
+        <path d="M0 64 C320 22 1120 22 1440 64 L0 64 Z" fill="#1c3025" />
+      </svg>
       <div className="gp-section-container mx-auto max-w-[1440px]">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3.5">

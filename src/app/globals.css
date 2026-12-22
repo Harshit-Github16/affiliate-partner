@@ -101,21 +101,21 @@
 .gp-landing-cta {
   position: relative;
   display: inline-flex;
-  min-height: 56px;
+  min-height: 48px;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 12px;
   overflow: hidden;
-  border: 1px solid #45643b;
-  border-radius: 8px;
-  background: #45643b;
-  padding: 7px 8px 7px 20px;
+  border: 1px solid #1c3025;
+  border-radius: 6px;
+  background: #1c3025;
+  padding: 12px 24px;
   color: #fff;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
   text-align: left;
-  box-shadow: 0 4px 12px rgba(45, 76, 38, .15);
+  box-shadow: none;
   transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
 .gp-landing-cta::before {
@@ -127,11 +127,11 @@
   transition: transform .6s ease;
   pointer-events: none;
 }
-.gp-landing-cta:hover { background: #35552f; border-color: #35552f; box-shadow: 0 8px 20px rgba(45, 76, 38, .2); transform: translateY(-2px); }
+.gp-landing-cta:hover { background: #3c5c41; border-color: #3c5c41; }
 .gp-landing-cta:hover::before { transform: translateX(120%); }
 .gp-landing-cta:focus-visible { outline: 3px solid #92b57b; outline-offset: 3px; }
-.gp-landing-cta-icon { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border: 1px solid rgba(255,255,255,.24); border-radius: 5px; background: rgba(255,255,255,.12); transition: background-color .2s ease; }
-.gp-landing-cta:hover .gp-landing-cta-icon { background: rgba(255,255,255,.22); }
+.gp-landing-cta-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; transition: transform .2s ease; }
+.gp-landing-cta:hover .gp-landing-cta-icon { transform: translateX(2px); }
 @media (prefers-reduced-motion: reduce) {
   .gp-landing-cta, .gp-landing-cta::before, .gp-landing-cta-icon { transition: none; }
   .gp-landing-cta:hover { transform: none; }
@@ -141,11 +141,18 @@
 .gp-brand-marquee-group { display: flex; flex: none; min-width: max(100vw, 1360px); }
 .gp-brand-marquee-item { display: flex; align-items: center; flex: 1 0 170px; gap: 36px; padding: 28px 28px; }
 .gp-brand-marquee:hover .gp-brand-marquee-track { animation-play-state: paused; }
+.gp-testimonials-track { display: flex; width: max-content; animation: gp-brand-scroll 90s linear infinite; }
+.gp-testimonials-group { display: flex; flex: none; gap: 16px; padding-right: 16px; }
+.gp-testimonial-card { width: min(85vw, 340px); flex: none; }
+.gp-testimonials-marquee:hover .gp-testimonials-track, .gp-testimonials-marquee:focus-within .gp-testimonials-track { animation-play-state: paused; }
 @keyframes gp-brand-scroll { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .gp-brand-marquee { overflow-x: auto; }
   .gp-brand-marquee-track { animation: none; }
   .gp-brand-marquee-group[aria-hidden='true'] { display: none; }
+  .gp-testimonials-marquee { overflow-x: auto; }
+  .gp-testimonials-track { animation: none; }
+  .gp-testimonials-group[aria-hidden='true'] { display: none; }
 }
 
 /* Shared light workspace and authentication surfaces. */
