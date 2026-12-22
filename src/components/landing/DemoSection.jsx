@@ -26,19 +26,16 @@ export default function DemoSection() {
   }
 
   return <>
-    <section id="book-demo" className="bg-[#f7f8f4] py-20 text-[#16241f] sm:py-28">
+    <section id="book-demo" className="bg-white py-20 text-[#16241f] sm:py-28">
       <div className="gp-section-container mx-auto max-w-[1440px]">
-        <div className="grid overflow-hidden rounded-lg border border-[#dbe5d6] bg-[#eaf2e5] lg:grid-cols-[1.15fr_.85fr]">
-          <div data-reveal className="px-6 py-12 sm:px-12 sm:py-16 lg:px-16">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]"><CalendarDays className="h-4 w-4" /> Let's talk</p>
-            <h2 className="mt-6 max-w-xl text-4xl font-semibold leading-[1.07] tracking-[-0.045em] sm:text-5xl">See how better partnerships begin.</h2>
-            <p className="mt-5 max-w-lg text-base leading-7 text-[#5e7061]">Whether you're a company or a partner, we'll walk you through GrowPartner and answer your questions.</p>
-            <button type="button" onClick={() => setOpen(true)} className="gp-landing-cta mt-8">Request a demo <ArrowRight className="h-4 w-4" /></button>
-          </div>
-          <div className="flex flex-col justify-center gap-6 border-t border-[#d4e1ce] bg-white/50 px-6 py-10 sm:px-12 lg:border-l lg:border-t-0 lg:px-14">
-            <div className="flex gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-white text-[#64845c]"><Video className="h-5 w-5" /></span><div><h3 className="font-semibold">A personal walkthrough</h3><p className="mt-1 text-sm leading-6 text-[#687b6c]">Explore the tools that matter to your goals.</p></div></div>
-            <div className="h-px bg-[#dbe7d7]" />
-            <div className="flex gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-white text-[#64845c]"><MessageCircle className="h-5 w-5" /></span><div><h3 className="font-semibold">Bring your questions</h3><p className="mt-1 text-sm leading-6 text-[#687b6c]">Talk through setup, tracking and partnerships.</p></div></div>
+        <div data-reveal className="mx-auto max-w-4xl text-center">
+          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]"><CalendarDays className="h-4 w-4" /> Let's talk</p>
+          <h2 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold leading-[1.07] tracking-[-0.045em] sm:text-5xl lg:text-6xl">See how better partnerships begin.</h2>
+          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-[#5e7061]">Whether you're a company or a partner, we'll walk you through GrowPartner and answer your questions.</p>
+          <button type="button" onClick={() => setOpen(true)} className="gp-landing-cta mt-8">Request a demo <ArrowRight className="h-4 w-4" /></button>
+          <div className="mx-auto mt-14 grid max-w-2xl gap-6 border-t border-[#e1e9de] pt-8 text-left sm:grid-cols-2 sm:gap-12">
+            <div className="flex gap-3"><Video className="mt-0.5 h-5 w-5 shrink-0 text-[#64845c]" /><div><h3 className="text-sm font-semibold">A personal walkthrough</h3><p className="mt-1 text-sm leading-6 text-[#687b6c]">Explore the tools that matter to your goals.</p></div></div>
+            <div className="flex gap-3"><MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#64845c]" /><div><h3 className="text-sm font-semibold">Bring your questions</h3><p className="mt-1 text-sm leading-6 text-[#687b6c]">Talk through setup, tracking and partnerships.</p></div></div>
           </div>
         </div>
       </div>

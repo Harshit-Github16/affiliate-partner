@@ -27,6 +27,7 @@ const createSchema = z.object({
   adminPassword: z.string().optional(),
   sendInviteOnly: z.boolean().default(false),
   isPublic: z.boolean().default(false),
+  attributionWindowDays: z.coerce.number().int().min(1, 'Minimum 1 day').max(365, 'Maximum 365 days').default(30),
 });
 
 export default function AdminCompaniesPage() {
@@ -77,6 +78,7 @@ export default function AdminCompaniesPage() {
       adminEmail: '',
       adminPassword: '',
       sendInviteOnly: false,
+      attributionWindowDays: 30,
       isPublic: false, }, });
 
   const inviteOnly = watch('sendInviteOnly');
@@ -113,7 +115,7 @@ export default function AdminCompaniesPage() {
   function openRequestSetup(request) {
     setSetupRequest(request);
     setCreatedResult(null);
-    reset({ name: request.companyName, website: request.website, businessEmail: request.businessEmail, contactPerson: request.contactPerson, mobile: request.mobile, category: request.category, description: '', adminName: request.contactPerson, adminEmail: request.businessEmail, adminPassword: '', sendInviteOnly: true, isPublic: false });
+    reset({ name: request.companyName, website: request.website, businessEmail: request.businessEmail, contactPerson: request.contactPerson, mobile: request.mobile, category: request.category, description: '', adminName: request.contactPerson, adminEmail: request.businessEmail, adminPassword: '', sendInviteOnly: true, isPublic: false, attributionWindowDays: 30 });
     setCreateOpen(true);
   }
 
@@ -194,7 +196,7 @@ export default function AdminCompaniesPage() {
           onClick={() => {
             setCreatedResult(null);
             setSetupRequest(null);
-            reset({ name: '', website: 'https://', businessEmail: '', contactPerson: '', mobile: '', category: 'SaaS', description: '', adminName: '', adminEmail: '', adminPassword: '', sendInviteOnly: false, isPublic: false });
+            reset({ name: '', website: 'https://', businessEmail: '', contactPerson: '', mobile: '', category: 'SaaS', description: '', adminName: '', adminEmail: '', adminPassword: '', sendInviteOnly: false, isPublic: false, attributionWindowDays: 30 });
             setCreateOpen(true); }}
         >
           <Plus className="h-4 w-4" /> Register Company
@@ -326,6 +328,11 @@ export default function AdminCompaniesPage() {
                   </option>
                 ))}
               </Select>
+            </div>
+
+            <div>
+              <Input label="Referral cookie duration (days)" type="number" min="1" max="365" error={errors.attributionWindowDays?.message} {...register('attributionWindowDays')} />
+              <p className="mt-1.5 text-xs leading-5 text-slate-500">The referral code is stored for up to this many days. Checkout must read the saved code and validate it before applying a discount.</p>
             </div>
 
             <label className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">

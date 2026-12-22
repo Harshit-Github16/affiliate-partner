@@ -135,6 +135,7 @@ export async function createCompanyWithAdmin(input, actor, meta = {}) {
     description: input.description || '',
     logoUrl: input.logoUrl || '',
     isPublic: input.isPublic,
+    settings: { attributionWindowDays: input.attributionWindowDays ?? 30 },
     status: COMPANY_STATUS.ACTIVE,
     createdBy: actor._id, });
 

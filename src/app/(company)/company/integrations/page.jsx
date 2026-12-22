@@ -36,6 +36,10 @@ export default function CompanyIntegrationsPage() {
   data-project-key="${activeKey}"
   defer
 ></script>`}</pre>
+          <p className="text-xs leading-5 text-slate-500">The configured attribution window controls how long the SDK stores the referral code. To auto-apply it at checkout, read the saved code and send it to your own checkout server for coupon validation and pricing. The SDK does not apply discounts itself.</p>
+          <pre className="overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-xs text-slate-100">{`const attribution = window.GrowPartner?.getAttribution();
+const referralCode = attribution?.code || null;
+// Pass referralCode to your checkout server and validate it there.`}</pre>
         </Card>
 
         <Card className="p-5 space-y-3">

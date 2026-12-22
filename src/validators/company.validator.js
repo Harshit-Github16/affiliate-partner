@@ -15,6 +15,7 @@ export const createCompanySchema = z.object({
   description: z.string().trim().max(2000).optional().default(''),
   logoUrl: z.string().trim().max(500).optional().default(''),
   isPublic: z.boolean().optional().default(false),
+  attributionWindowDays: z.number().int().min(1).max(365).optional().default(30),
   adminName: z.string().trim().min(2).max(120).optional(),
   adminEmail: z.string().trim().email('Valid Company Admin email is required').toLowerCase(),
   adminPassword: z

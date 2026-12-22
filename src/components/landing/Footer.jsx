@@ -3,7 +3,7 @@ import BrandLogo from '@/components/ui/BrandLogo';
 
 export default function Footer() {
   return (
-    <footer className="relative w-full bg-[#1c3025] pb-14 pt-10 text-white">
+    <footer className="relative w-full bg-[#1c3025] pt-10 text-white">
       <svg aria-hidden="true" className="pointer-events-none absolute bottom-full left-0 h-10 w-full bg-[#f7f8f4] sm:h-14" viewBox="0 0 1440 64" preserveAspectRatio="none">
         <path d="M0 64 C320 22 1120 22 1440 64 L0 64 Z" fill="#1c3025" />
       </svg>
@@ -52,6 +52,7 @@ export default function Footer() {
           <p>Built for better partnerships.</p>
         </div>
       </div>
+      <div aria-hidden="true" className="mt-12 w-full px-[2vw] sm:mt-16"><svg className="block h-auto w-full" viewBox="0 0 1000 125" preserveAspectRatio="xMidYMax meet"><text x="500" y="125" textAnchor="middle" textLength="1000" lengthAdjust="spacingAndGlyphs" className="fill-[#dceacb] font-bold" style={{ fontSize: '150px', letterSpacing: '-0.035em' }}>Grow Partner</text></svg></div>
     </footer>
   );
 }
