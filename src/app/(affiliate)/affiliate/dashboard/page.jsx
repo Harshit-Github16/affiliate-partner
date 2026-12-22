@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import {
   Activity,
+  ArrowUpRight,
   Briefcase,
   CheckCircle2,
   Clock,
@@ -83,33 +84,33 @@ export default function AffiliateDashboardPage() {
         />
       )}
 
-      <section className="rounded-2xl border border-[#3a4241] bg-[#273332] p-5 text-white">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <section className="overflow-hidden rounded-xl border border-[#dce4d8] bg-white shadow-[0_8px_28px_rgba(28,48,37,.04)]">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-6">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">Recent referred customers</h2>
-            <p className="mt-1 text-xs text-slate-500">Customers attributed to your links and promo codes.</p>
+            <h2 className="text-base font-semibold tracking-[-0.02em] text-[#1c3025]">Recent referred customers</h2>
+            <p className="mt-1 text-xs leading-5 text-[#758278]">Customers attributed to your links and promo codes.</p>
           </div>
-          <Link href="/affiliate/customers" className="text-xs font-medium text-white/85 hover:text-white hover:underline">View all customers</Link>
+          <Link href="/affiliate/customers" className="inline-flex items-center gap-1.5 rounded-md border border-[#dbe6d7] bg-[#f8faf6] px-3 py-2 text-xs font-semibold text-[#496a3f] transition hover:border-[#b5cbae] hover:bg-[#eff5ec]">View all customers <ArrowUpRight className="h-3.5 w-3.5" /></Link>
         </div>
-        {isLoading ? <Skeleton className="mt-4 h-16 w-full" /> : !(data?.recentCustomers?.length) ? (
-          <p className="py-8 text-center text-xs text-slate-500">No referred customers yet.</p>
+        {isLoading ? <div className="px-6 pb-6"><Skeleton className="h-20 w-full" /></div> : !(data?.recentCustomers?.length) ? (
+          <div className="border-t border-[#e7ede4] px-6 py-12 text-center"><p className="text-sm font-medium text-[#405346]">No referred customers yet</p><p className="mt-1 text-xs text-[#819083]">Your recent referrals will appear here.</p></div>
         ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="text-slate-500">
+          <div className="overflow-x-auto border-t border-[#e7ede4]">
+            <table className="w-full min-w-[1120px] text-left text-xs">
+              <thead className="bg-[#f5f8f3] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#718274]">
                 <tr>
-                  <th className="pb-3 pr-4">Customer</th>
-                  <th className="pb-3 pr-4">Company</th>
-                  <th className="pb-3 pr-4">Code</th>
-                  <th className="pb-3 pr-4">Plan</th>
-                  <th className="pb-3 pr-4">Plan Price</th>
-                  <th className="pb-3 pr-4">Discount</th>
-                  <th className="pb-3 pr-4">Payable Amount</th>
-                  <th className="pb-3 pr-4">Purchases</th>
-                  <th className="pb-3">Attributed</th>
+                  <th className="px-6 py-4">Customer</th>
+                  <th className="px-4 py-4">Company</th>
+                  <th className="px-4 py-4">Code</th>
+                  <th className="px-4 py-4">Plan</th>
+                  <th className="whitespace-nowrap px-4 py-4">Plan Price</th>
+                  <th className="px-4 py-4">Discount</th>
+                  <th className="whitespace-nowrap px-4 py-4">Payable Amount</th>
+                  <th className="px-4 py-4">Purchases</th>
+                  <th className="px-4 py-4">Attributed</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {data.recentCustomers.map((customer) => {
                   const lp = customer.latestPurchase;
                   const cp = customer.currentPlan;
@@ -123,14 +124,14 @@ export default function AffiliateDashboardPage() {
                   const payableMinor = lp ? lp.amountMinor : cp?.payableAmountMinor ?? null;
 
                   return (
-                    <tr key={customer._id}>
-                      <td className="py-3 pr-4">
-                        <p className="font-medium text-slate-900">{customer.name || customer.externalCustomerId}</p>
-                        {customer.email && <p className="mt-1 text-slate-500">{customer.email}</p>}
+                    <tr key={customer._id} className="border-t border-[#e9eee7] text-[#405346] transition-colors hover:bg-[#fafcf9]">
+                      <td className="px-6 py-4">
+                        <p className="font-semibold text-[#263b2d]">{customer.name || customer.externalCustomerId}</p>
+                        {customer.email && <p className="mt-1 text-[#819083]">{customer.email}</p>}
                       </td>
-                      <td className="py-3 pr-4">{customer.companyId?.name || '—'}</td>
-                      <td className="py-3 pr-4 font-mono">{customer.referralCode}</td>
-                      <td className="py-3 pr-4">
+                      <td className="px-4 py-4">{customer.companyId?.name || '—'}</td>
+                      <td className="px-4 py-4"><span className="inline-flex rounded-md border border-[#dbe7d7] bg-[#f4f8f1] px-2 py-1 font-mono text-[11px] font-medium text-[#496a3f]">{customer.referralCode || '—'}</span></td>
+                      <td className="max-w-[260px] px-4 py-4">
                         {lp ? (
                           <>
                             <p className="font-medium text-slate-900">
@@ -154,17 +155,17 @@ export default function AffiliateDashboardPage() {
                           <span className="text-slate-500">No plan details</span>
                         )}
                       </td>
-                      <td className="py-3 pr-4 tabular-nums text-slate-700">
+                      <td className="whitespace-nowrap px-4 py-4 tabular-nums text-slate-700">
                         {planPriceMinor == null ? '—' : formatCurrencyMinor(planPriceMinor, currency)}
                       </td>
-                      <td className="py-3 pr-4 tabular-nums text-emerald-700">
+                      <td className="whitespace-nowrap px-4 py-4 tabular-nums text-[#527647]">
                         {discountMinor == null ? '—' : formatCurrencyMinor(discountMinor, currency)}
                       </td>
-                      <td className="py-3 pr-4 font-semibold tabular-nums text-slate-900">
+                      <td className="whitespace-nowrap px-4 py-4 font-semibold tabular-nums text-slate-900">
                         {payableMinor == null ? '—' : formatCurrencyMinor(payableMinor, currency)}
                       </td>
-                      <td className="py-3 pr-4">{customer.totalConversions || 0}</td>
-                      <td className="py-3">{formatDateTime(customer.attributedAt)}</td>
+                      <td className="px-4 py-4"><span className="inline-flex min-w-7 justify-center rounded-md bg-[#f1f5ee] px-2 py-1 font-medium text-[#496252]">{customer.totalConversions || 0}</span></td>
+                      <td className="whitespace-nowrap px-4 py-4 text-[#758278]">{formatDateTime(customer.attributedAt)}</td>
                     </tr>
                   );
                 })}
