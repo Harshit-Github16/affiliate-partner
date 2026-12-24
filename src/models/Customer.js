@@ -4,6 +4,7 @@ const CustomerSchema = new mongoose.Schema(
   {
     companyId: { type: mongoose.Schema.Types.ObjectId, ref: 'Company', required: true, index: true },
     externalCustomerId: { type: String, required: true, trim: true },
+    identitySource: { type: String, enum: ['browser_unverified', 'server_asserted', 'legacy_unverified'], default: 'legacy_unverified', index: true },
     email: { type: String, lowercase: true, trim: true, default: '' },
     name: { type: String, trim: true, default: '' },
     affiliateUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },

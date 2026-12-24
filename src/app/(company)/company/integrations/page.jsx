@@ -2,7 +2,9 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/api-client';
+import { getPublicAppUrl } from '@/lib/app-url';
 import { Card } from '@/components/ui';
+import Link from 'next/link';
 
 export default function CompanyIntegrationsPage() {
   const { data: keysData } = useQuery({
@@ -11,7 +13,8 @@ export default function CompanyIntegrationsPage() {
   });
 
   const activeKey = (keysData?.items || []).find((k) => k.isActive)?.publishableKey || 'pk_live_xxxxxxxxx';
-  const appOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://growpartner.com';
+  const appOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://affiliate-partner-six.vercel.app';
+  const fallbackOrigin = getPublicAppUrl();
 
   return (
     <div className="space-y-6">
@@ -20,7 +23,7 @@ export default function CompanyIntegrationsPage() {
           SDK &amp; Server-to-Server Integration
         </h1>
         <p className="mt-1 text-xs text-slate-500">
-          Install the GrowPartner tracking script and verify HMAC-signed server webhooks.
+          Install the GrowPartner tracking script and send HMAC-signed company server events. <Link href="/docs#developers" className="font-semibold underline">Read the documentation</Link>.
         </p>
       </div>
 
@@ -29,11 +32,13 @@ export default function CompanyIntegrationsPage() {
           <h3 className="text-sm font-semibold text-slate-950">1. Install JavaScript Tracking SDK</h3>
           <p className="text-xs text-slate-500">
             Add this snippet inside your website &lt;head&gt; tag. It automatically captures{' '}
-            <code>?ref=</code> parameters and persists first-party consent-aware attribution.
+            <code>?ref=</code> parameters and stores first-party attribution. Set <code>window.GrowPartnerConsent</code> before loading the SDK; tracking is disabled until consent is explicitly granted.
           </p>
+          <p className="text-xs leading-5 text-slate-500">For percentage commissions, include the invoice tax already contained in the payable amount as taxAmountMinor (paise for INR). Send 0 only when the invoice has no tax. Fixed commissions can apply to zero-value purchases, which remain locked pending order verification.</p>
           <pre className="overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-xs text-slate-100">{`<script
   src="${appOrigin}/sdk/v1.js"
   data-project-key="${activeKey}"
+  data-fallback-api-base="${fallbackOrigin}"
   defer
 ></script>`}</pre>
           <p className="text-xs leading-5 text-slate-500">The configured attribution window controls how long the SDK stores the referral code. To auto-apply it at checkout, read the saved code and send it to your own checkout server for coupon validation and pricing. The SDK does not apply discounts itself.</p>
@@ -59,6 +64,7 @@ Body: { "customerId": "CUSTOMER_123", "referralCode": "RAHUL20", "email": "user@
           <p className="text-xs text-slate-500">
             Sign the raw JSON payload with your Secret API Key: <code>X-GrowPartner-Signature: t=&lt;unix_ts&gt;,v1=&lt;hmac_sha256(secret, ts + &quot;.&quot; + rawBody)&gt;</code>
           </p>
+          <p className="text-xs leading-5 text-slate-500">A signed event authenticates the company integration; it does not independently verify payment with a gateway. Verify orders and payment status on your server. Partial and repeated refunds require manual reconciliation.</p>
           <pre className="overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-xs text-slate-100">{`POST ${appOrigin}/api/v1/s2s/conversions
 Headers:
   X-API-Key: sk_live_...
@@ -70,6 +76,7 @@ Body:
   "eventType": "purchase",
   "paymentStatus": "paid",
   "amountPaid": 1180,
+  "taxAmountMinor": 18000,
   "originalPriceMinor": 147500,
   "discountMinor": 29500,
   "currency": "INR",

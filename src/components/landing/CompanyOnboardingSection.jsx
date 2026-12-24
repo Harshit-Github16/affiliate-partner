@@ -32,6 +32,9 @@ export default function CompanyOnboardingSection() {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [verification, setVerification] = useState(null);
+  const [otp, setOtp] = useState('');
+  const [verifying, setVerifying] = useState(false);
   const {
     register,
     handleSubmit,
@@ -53,18 +56,30 @@ export default function CompanyOnboardingSection() {
 
   function openForm() {
     setSubmitted(false);
+    setVerification(null);
+    setOtp('');
     setOpen(true);
   }
 
   async function onSubmit(values) {
     try {
-      await apiRequest('/api/public/company-registration', { method: 'POST', body: values });
-      setSubmitted(true);
-      reset();
-      toast('Company registration request submitted');
+      const result = await apiRequest('/api/public/company-registration', { method: 'POST', body: values });
+      setVerification({ requestId: result.requestId, email: values.businessEmail, delivery: result.emailDelivery });
+      toast(result.emailDelivery === 'unavailable' ? 'Email delivery is unavailable. Please try again later.' : 'Enter the verification code sent to your email.');
     } catch (error) {
       toast(error.message, 'error');
     }
+  }
+
+  async function verifyRequest(event) {
+    event.preventDefault();
+    setVerifying(true);
+    try {
+      await apiRequest('/api/public/company-registration/verify', { method: 'POST', body: { requestId: verification.requestId, otp } });
+      setSubmitted(true); setVerification(null); reset();
+      toast('Email verified and company request submitted');
+    } catch (error) { toast(error.message, 'error'); }
+    finally { setVerifying(false); }
   }
 
   return (
@@ -136,6 +151,12 @@ export default function CompanyOnboardingSection() {
               Done
             </Button>
           </div>
+        ) : verification ? (
+          <form onSubmit={verifyRequest} className="space-y-4">
+            <p className="text-sm text-white/70">{verification.delivery === 'unavailable' ? 'Email delivery is unavailable. Go back and try again later.' : `Enter the six-digit code sent to ${verification.email}. The code expires in 10 minutes.`}</p>
+            <Input label="Verification code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={otp} onChange={(event) => setOtp(event.target.value)} />
+            <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => { setVerification(null); setOtp(''); }}>Back</Button><Button type="submit" variant="contrast" loading={verifying}>Verify and submit</Button></div>
+          </form>
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">

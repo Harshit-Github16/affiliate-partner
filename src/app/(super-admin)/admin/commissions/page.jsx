@@ -33,7 +33,7 @@ export default function AdminCommissionsPage() {
           {formatCurrencyMinor(e.amountMinor, e.currency)}
         </span>
       ), },
-    { key: 'status', header: 'Status', render: (e) => <StatusBadge status={e.status} /> },
+    { key: 'status', header: 'Status', render: (e) => e.status === 'pending' && e.ruleSnapshot?.requiresOrderVerification ? <span className="text-amber-700">Locked · Order verification pending</span> : <StatusBadge status={e.status} /> },
     { key: 'createdAt', header: 'Recorded', render: (e) => formatDateTime(e.createdAt) },
   ];
 

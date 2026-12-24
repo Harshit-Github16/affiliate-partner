@@ -44,7 +44,7 @@ export default function AffiliateEarningsPage() {
           {formatCurrencyMinor(e.amountMinor, e.currency)}
         </span>
       ), },
-    { key: 'status', header: 'Status', render: (e) => <StatusBadge status={e.status} /> },
+    { key: 'status', header: 'Status', render: (e) => e.status === 'pending' && e.ruleSnapshot?.requiresOrderVerification ? <span className="text-amber-700">Locked · Order verification pending</span> : e.status === 'available' && e.direction === 'credit' ? <span className="text-green-700">Approved · Payment pending</span> : <StatusBadge status={e.status} /> },
     { key: 'createdAt', header: 'Recorded', render: (e) => formatDateTime(e.createdAt) },
   ];
 

@@ -158,6 +158,7 @@ export async function requestAffiliatePayout({
           netPayableMinor,
           currency: company.settings?.defaultCurrency || 'INR',
           status: PAYOUT_STATUS.PENDING,
+          settlementEvidence: 'unconfirmed',
           payoutDetailsSnapshotEncrypted: profile.payoutDetailsEncrypted,
           payoutDetailsMasked: profile.payoutDetailsMasked,
           ledgerEntryIds: selectedEntries.map((e) => e._id),
@@ -255,6 +256,7 @@ export async function transitionPayoutStatus({ payoutRequestId, input, actor, me
             paymentMethod: input.paymentMethod,
             paymentReference: input.paymentReference,
             status: 'succeeded',
+            evidenceType: 'manual_recorded',
             recordedBy: actor._id,
             recordedAt: new Date(),
             notes: input.notes || '', },
@@ -263,6 +265,7 @@ export async function transitionPayoutStatus({ payoutRequestId, input, actor, me
       );
 
       payout.status = PAYOUT_STATUS.PAID;
+      payout.settlementEvidence = 'manual_recorded';
       payout.reviewedBy = payout.reviewedBy || actor._id;
       payout.reviewedAt = payout.reviewedAt || new Date();
       await payout.save(session ? { session } : {});
@@ -299,8 +302,8 @@ export async function transitionPayoutStatus({ payoutRequestId, input, actor, me
         userId: payout.affiliateUserId,
         companyId: payout.companyId,
         type: 'payout_paid',
-        title: 'Payout completed',
-        message: `Your payout of ${(payout.netPayableMinor / 100).toFixed(2)} ${payout.currency} has been paid (Ref: ${input.paymentReference}).`,
+        title: 'Payout recorded by company',
+        message: `The company recorded a payout of ${(payout.netPayableMinor / 100).toFixed(2)} ${payout.currency} (Ref: ${input.paymentReference}). This has not been independently verified by a payment provider.`,
         link: '/affiliate/payouts', });
 
       await recordAuditLog({

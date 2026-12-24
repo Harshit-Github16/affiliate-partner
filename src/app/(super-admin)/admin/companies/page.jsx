@@ -49,12 +49,12 @@ export default function AdminCompaniesPage() {
     toast(`${label} copied`);
     setTimeout(() => setCopiedField(''), 1800); }
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError: companiesError, refetch: refetchCompanies } = useQuery({
     queryKey: ['admin', 'companies', page, search, status],
     queryFn: () =>
       apiRequest( `/api/admin/companies?page=${page}&limit=15&search=${encodeURIComponent(search)}&status=${status}`
       ), });
-  const { data: requestsData, isLoading: requestsLoading } = useQuery({
+  const { data: requestsData, isLoading: requestsLoading, isError: requestsError, refetch: refetchRequests } = useQuery({
     queryKey: ['admin', 'approved-company-requests', requestPage],
     queryFn: () => apiRequest(`/api/admin/company-registration-requests?setupPending=true&page=${requestPage}&limit=15`),
   });
@@ -62,7 +62,6 @@ export default function AdminCompaniesPage() {
   const {
     register,
     handleSubmit,
-    watch,
     reset,
     formState: { errors, isSubmitting }, } = useForm({
     resolver: zodResolver(createSchema),
@@ -81,15 +80,14 @@ export default function AdminCompaniesPage() {
       attributionWindowDays: 30,
       isPublic: false, }, });
 
-  const inviteOnly = watch('sendInviteOnly');
-
   async function onCreate(values) {
     try {
-      const res = await apiRequest(setupRequest ? `/api/admin/company-registration-requests/${setupRequest._id}/setup` : '/api/admin/companies', { method: 'POST', body: values });
+      const payload = { ...values, sendInviteOnly: true, adminPassword: undefined };
+      const res = await apiRequest(setupRequest ? `/api/admin/company-registration-requests/${setupRequest._id}/setup` : '/api/admin/companies', { method: 'POST', body: payload });
       setCreatedResult(res);
       queryClient.invalidateQueries({ queryKey: ['admin', 'companies'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'approved-company-requests'] });
-      toast('Company and Company Admin provisioned');
+      toast(res.emailDelivery === 'unavailable' ? 'Company created, but the admin email could not be sent. Check SMTP settings.' : res.emailDelivery === 'queued' ? 'Company created; admin email queued for delivery.' : 'Company created; admin email sent.');
       reset(); } catch (err) {
       if (setupRequest) queryClient.invalidateQueries({ queryKey: ['admin', 'approved-company-requests'] });
       toast(err.message, 'error'); } }
@@ -203,6 +201,7 @@ export default function AdminCompaniesPage() {
         </Button>
       </div>
 
+      {(companiesError || requestsError) && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">Some company data could not be loaded. Check your sign-in and connection. <button type="button" className="font-semibold underline" onClick={() => { if (companiesError) refetchCompanies(); if (requestsError) refetchRequests(); }}>Try again</button></div>}
       {(requestsLoading || requestsData?.items?.length > 0) && <div className="space-y-3">
         <div><h2 className="text-base font-semibold">Approved requests awaiting setup</h2><p className="mt-1 text-xs text-slate-500">Complete the company admin details to create its workspace and login.</p></div>
         <DataTable columns={[
@@ -273,6 +272,7 @@ export default function AdminCompaniesPage() {
 
               {[
                 { label: 'Admin Email', value: createdResult.companyAdmin.email, mono: false },
+                { label: 'Admin Status', value: createdResult.companyAdmin.status === 'pending_verification' ? 'Email verification required' : createdResult.companyAdmin.status === 'pending_invite' ? 'Invitation acceptance required' : createdResult.companyAdmin.status, mono: false },
                 { label: 'Publishable Key', value: createdResult.apiKey.publishableKey, mono: true },
                 { label: 'Secret Key (save once)', value: createdResult.rawSecretKey, mono: true },
                 ...(createdResult.devInviteUrl
@@ -358,19 +358,7 @@ export default function AdminCompaniesPage() {
                 <Input label="Admin Name" error={errors.adminName?.message} {...register('adminName')} />
                 <Input label="Admin Email" error={errors.adminEmail?.message} {...register('adminEmail')} />
               </div>
-              <label className="flex items-center gap-2 text-xs text-slate-600 ">
-                <input type="checkbox" {...register('sendInviteOnly')} />
-                Send secure account setup invitation instead of setting password now
-              </label>
-              {!inviteOnly && (
-                <Input
-                  label="Initial Admin Password"
-                  type="password"
-                  placeholder="Min 8 chars, 1 uppercase, 1 number"
-                  error={errors.adminPassword?.message}
-                  {...register('adminPassword')}
-                />
-              )}
+              <p className="text-xs text-slate-600">The admin receives one email with a setup link and verification code, and sets their own password.</p>
             </div>
 
             <div className="flex justify-end gap-2 pt-2">

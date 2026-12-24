@@ -1,6 +1,7 @@
 import { handleApiError, successResponse } from '@/lib/api-response';
 import { SESSION_COOKIE_NAME } from '@/lib/constants';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { ValidationError } from '@/lib/errors';
 import { buildSessionCookieOptions } from '@/lib/session';
 import { requireAuth, verifySameOrigin } from '@/middleware/auth';
 import {
@@ -10,11 +11,12 @@ import {
   loginUser,
   logoutUser,
   registerAffiliate,
+  resendEmailVerification,
   requestPasswordReset,
   resetPassword,
   sanitizeUser,
   setupMfa,
-  verifyEmailToken,
+  verifyEmailOtp,
 } from '@/services/auth.service';
 import {
   acceptInviteSchema,
@@ -37,13 +39,8 @@ export async function handleRegister(req) {
       ipAddress: ip,
       userAgent: req.headers.get('user-agent') || '', });
     const res = successResponse(
-      { user: result.user }, 'Account created and activated successfully',
+      { user: result.user, emailDelivery: result.emailDelivery, ...(result.testInviteToken ? { testInviteToken: result.testInviteToken, testInviteOtp: result.testInviteOtp } : {}) }, 'Check your email to set a password and verify your account.',
       201
-    );
-    res.cookies.set(
-      SESSION_COOKIE_NAME,
-      result.rawToken,
-      buildSessionCookieOptions(result.expiresAt)
     );
     return res; } catch (error) {
     return handleApiError(error); }
@@ -51,11 +48,26 @@ export async function handleRegister(req) {
 
 export async function handleVerifyEmail(req) {
   try {
+    verifySameOrigin(req);
+    await checkRateLimit({ key: `verify-email:${getClientIp(req)}`, maxRequests: 20, windowSeconds: 300 });
     const body = await req.json();
     const parsed = verifyEmailSchema.parse(body);
-    const result = await verifyEmailToken(parsed.token);
+    if (parsed.email) await checkRateLimit({ key: `verify-email-account:${parsed.email}`, maxRequests: 10, windowSeconds: 900 });
+    if (parsed.token) throw new ValidationError('Enter the email verification code instead of using an older verification link');
+    const result = await verifyEmailOtp(parsed.email, parsed.otp);
     return successResponse(result, 'Email verified successfully'); } catch (error) {
     return handleApiError(error); }
+}
+
+export async function handleResendVerification(req) {
+  try {
+    verifySameOrigin(req);
+    await checkRateLimit({ key: `resend-verification:${getClientIp(req)}`, maxRequests: 5, windowSeconds: 900 });
+    const { email } = forgotPasswordSchema.parse(await req.json());
+    await checkRateLimit({ key: `resend-verification-account:${email}`, maxRequests: 5, windowSeconds: 900 });
+    await resendEmailVerification(email);
+    return successResponse({}, 'If verification is needed, instructions will be sent.');
+  } catch (error) { return handleApiError(error); }
 }
 
 export async function handleLogin(req) {
@@ -129,6 +141,7 @@ export async function handleResetPassword(req) {
 export async function handleAcceptInvite(req) {
   try {
     verifySameOrigin(req);
+    await checkRateLimit({ key: `accept-invite:${getClientIp(req)}`, maxRequests: 20, windowSeconds: 900 });
     const body = await req.json();
     const parsed = acceptInviteSchema.parse(body);
     const result = await acceptInvitation(parsed);

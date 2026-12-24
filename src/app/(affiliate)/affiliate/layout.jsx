@@ -2,6 +2,7 @@
 
 import {
   Briefcase,
+  Activity,
   Compass,
   DollarSign,
   Inbox,
@@ -22,6 +23,7 @@ const AFFILIATE_NAV = [
   { href: '/affiliate/referral-links', label: 'Referral Links', icon: Link2 },
   { href: '/affiliate/promo-codes', label: 'Promo Codes', icon: Tag },
   { href: '/affiliate/customers', label: 'My Customers', icon: UserCheck },
+  { href: '/affiliate/conversions', label: 'Transactions', icon: Activity },
   { href: '/affiliate/earnings', label: 'Earnings', icon: DollarSign },
   { href: '/affiliate/payouts', label: 'Payouts', icon: Wallet },
   { href: '/affiliate/profile', label: 'Profile Settings', icon: UserCog },

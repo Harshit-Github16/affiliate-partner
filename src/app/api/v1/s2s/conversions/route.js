@@ -53,6 +53,7 @@ export async function POST(req) {
           amountMinor: result.conversion.amountMinor,
           originalPriceMinor: result.conversion.originalPriceMinor ?? null,
           discountMinor: result.conversion.discountMinor ?? null,
+          taxAmountMinor: result.conversion.taxAmountMinor ?? null,
           currency: result.conversion.currency,
           referralCode: result.conversion.referralCode, },
         commissionLedger: result.ledgerEntry
@@ -60,7 +61,9 @@ export async function POST(req) {
               id: String(result.ledgerEntry._id),
               entryType: result.ledgerEntry.entryType,
               amountMinor: result.ledgerEntry.amountMinor,
-              status: result.ledgerEntry.status, }
+              status: result.ledgerEntry.status,
+              commissionBaseMinor: result.ledgerEntry.ruleSnapshot?.commissionBaseMinor ?? null,
+              requiresOrderVerification: Boolean(result.ledgerEntry.ruleSnapshot?.requiresOrderVerification), }
           : null, },
       result.idempotent
         ? 'Event already processed (idempotent replay)'

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { AppError } from './errors';
 
 const globalForMongoose = globalThis;
 
@@ -41,15 +42,19 @@ export async function supportsMongoTransactions() {
     const admin = mongoose.connection.db.admin();
     const hello = await admin.command({ hello: 1 });
     cache.supportsTransactions = Boolean(hello.setName || hello.msg === 'isdbgrid'); } catch {
-    cache.supportsTransactions = false; }
+    return false; }
   return cache.supportsTransactions;
+}
+
+export async function requireMongoTransactions() {
+  if (!(await supportsMongoTransactions())) {
+    throw new AppError('Financial operations require transaction-capable MongoDB', 503, 'TRANSACTIONS_REQUIRED');
+  }
 }
 
 export async function withTransaction(fn) {
   await connectDB();
-  const canTransact = await supportsMongoTransactions();
-  if (!canTransact) {
-    return fn(null); }
+  await requireMongoTransactions();
   const session = await mongoose.startSession();
   try {
     let result;

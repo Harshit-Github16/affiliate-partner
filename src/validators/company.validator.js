@@ -5,7 +5,11 @@ import {
   COMPANY_STATUS,
 } from '@/lib/constants';
 
-export const createCompanySchema = z.object({
+// Company admins choose their own password through their email invitation.
+export const createCompanySchema = z.preprocess((value) =>
+  value && typeof value === 'object'
+    ? { ...value, sendInviteOnly: true, adminPassword: undefined }
+    : value, z.object({
   name: z.string().trim().min(2, 'Company name is required').max(140),
   website: z.string().trim().url('Valid company website URL is required'),
   businessEmail: z.string().trim().email('Valid business email is required').toLowerCase(),
@@ -26,7 +30,7 @@ export const createCompanySchema = z.object({
     .optional()
     .or(z.literal('')),
   sendInviteOnly: z.boolean().optional().default(false),
-});
+}));
 
 export const updateCompanySchema = z.object({
   name: z.string().trim().min(2).max(140).optional(),

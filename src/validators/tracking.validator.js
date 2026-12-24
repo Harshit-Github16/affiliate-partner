@@ -54,13 +54,15 @@ export const signupTrackingSchema = z.object({
 
 export const s2sConversionSchema = z.object({
   eventId: z.string().trim().min(1, 'eventId is required').max(150),
+  originalEventId: z.string().trim().min(1).max(150).optional(),
   customerId: z.string().trim().min(1, 'customerId is required').max(120),
   eventType: z.enum(['purchase', 'renewal', 'refund', 'cancellation']),
   paymentStatus: z.enum(['paid', 'refunded', 'partially_refunded', 'cancelled', 'failed']),
   amountPaid: z.number().nonnegative().optional().nullable(),
-  amountMinor: z.number().int().nonnegative().optional().nullable(),
+  amountMinor: z.number().int().nonnegative().safe().optional().nullable(),
   originalPriceMinor: z.number().int().nonnegative().safe().optional().nullable(),
   discountMinor: z.number().int().nonnegative().safe().optional().nullable(),
+  taxAmountMinor: z.number().int().nonnegative().safe().optional().nullable(),
   refundAmount: z.number().nonnegative().optional().nullable(),
   refundAmountMinor: z.number().int().nonnegative().optional().nullable(),
   currency: z.string().trim().min(3).max(3).toUpperCase().default('INR'),

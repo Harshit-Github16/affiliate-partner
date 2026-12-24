@@ -21,6 +21,7 @@ const PayoutTransactionSchema = new mongoose.Schema(
       enum: ['initiated', 'succeeded', 'failed'],
       required: true,
       index: true, },
+    evidenceType: { type: String, enum: ['manual_recorded', 'provider_confirmed', 'legacy_unknown'], default: 'legacy_unknown' },
     recordedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     recordedAt: { type: Date, default: Date.now },
     notes: { type: String, default: '' }, },

@@ -9,6 +9,7 @@ const PayoutRequestSchema = new mongoose.Schema(
     tdsMinor: { type: Number, default: 0, min: 0 },
     netPayableMinor: { type: Number, required: true, min: 1 },
     currency: { type: String, required: true, uppercase: true, default: 'INR' },
+    settlementEvidence: { type: String, enum: ['unconfirmed', 'manual_recorded', 'provider_confirmed', 'legacy_unknown'], default: 'legacy_unknown' },
     status: {
       type: String,
       enum: Object.values(PAYOUT_STATUS),

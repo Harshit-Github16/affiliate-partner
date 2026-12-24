@@ -30,7 +30,7 @@ export async function POST(req) {
     companyId = company._id;
 
     const parsed = signupTrackingSchema.parse(body);
-    const result = await trackCustomerSignup({ company, input: parsed });
+    const result = await trackCustomerSignup({ company, input: parsed, source: 'browser_unverified' });
 
     await logIntegration({
       companyId,
@@ -51,6 +51,7 @@ export async function POST(req) {
         duplicatePrevented: result.duplicatePrevented,
         customer: {
           id: String(result.customer._id),
+          identitySource: result.customer.identitySource,
           externalCustomerId: result.customer.externalCustomerId,
           referralCode: result.customer.referralCode,
           attributionSource: result.customer.attributionSource,

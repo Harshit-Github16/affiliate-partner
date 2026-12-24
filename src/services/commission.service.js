@@ -5,6 +5,8 @@ import {
 } from '@/lib/constants';
 import { withTransaction } from '@/lib/mongodb';
 import { calculatePercentageMinor } from '@/utils/money';
+import { ConflictError, NotFoundError, ValidationError } from '@/lib/errors';
+import AuditLog from '@/models/AuditLog';
 import {
   CommissionLedger,
   CommissionRule,
@@ -97,15 +99,17 @@ export async function resolveCommissionRule({ companyId, partnershipId, planId, 
     eventType, };
 }
 
-export function computeCommissionMinor({ amountMinor, commissionType, commissionValue }) {
-  if (amountMinor <= 0 || commissionValue <= 0) return 0;
-  if (commissionType === COMMISSION_TYPE.PERCENTAGE) {
-    return calculatePercentageMinor(amountMinor, commissionValue); }
+export function computeCommissionMinor({ amountMinor, taxAmountMinor, commissionType, commissionValue }) {
+  if (commissionValue <= 0) return 0;
   if (commissionType === COMMISSION_TYPE.FIXED) return Math.round(commissionValue);
+  if (commissionType === COMMISSION_TYPE.PERCENTAGE) {
+    if (amountMinor <= 0) return 0;
+    if (!Number.isSafeInteger(taxAmountMinor) || taxAmountMinor < 0 || taxAmountMinor > amountMinor) throw new ValidationError('Valid taxAmountMinor is required for percentage commission');
+    return calculatePercentageMinor(amountMinor - taxAmountMinor, commissionValue); }
   throw new Error('Unsupported commission type');
 }
 
-export async function processConversionCommission({ conversion, company }) {
+export async function processConversionCommission({ conversion, company, session: existingSession = null, ruleSnapshot: suppliedRule = null }) {
   const holdDays = Number(company?.settings?.commissionHoldDays || 0);
   const availableAt = new Date(Date.now() + holdDays * 24 * 60 * 60 * 1000);
   const initialStatus = holdDays === 0 ? COMMISSION_STATUS.AVAILABLE : COMMISSION_STATUS.PENDING;
@@ -123,7 +127,7 @@ export async function processConversionCommission({ conversion, company }) {
     ) {
       return null; }
 
-    const ruleSnapshot = await resolveCommissionRule({
+    const ruleSnapshot = suppliedRule || await resolveCommissionRule({
       companyId: conversion.companyId,
       partnershipId: conversion.partnershipId,
       planId: conversion.plan?.id || null,
@@ -131,10 +135,18 @@ export async function processConversionCommission({ conversion, company }) {
 
     const commissionMinor = computeCommissionMinor({
       amountMinor: conversion.amountMinor,
+      taxAmountMinor: conversion.taxAmountMinor,
       commissionType: ruleSnapshot.commissionType,
       commissionValue: ruleSnapshot.commissionValue, });
 
-    return withTransaction(async (session) => {
+    ruleSnapshot.taxAmountMinor = conversion.taxAmountMinor ?? null;
+    ruleSnapshot.commissionBaseMinor = ruleSnapshot.commissionType === COMMISSION_TYPE.PERCENTAGE ? Math.max(0, conversion.amountMinor - (conversion.taxAmountMinor ?? 0)) : null;
+    // A signed company event alone does not verify a zero-payable order.
+    // Record the reward as locked for reconciliation, without auto-maturity.
+    const needsOrderVerification = conversion.amountMinor === 0 && ruleSnapshot.commissionType === COMMISSION_TYPE.FIXED;
+    ruleSnapshot.requiresOrderVerification = needsOrderVerification;
+
+    const createCredit = async (session) => {
       await Conversion.updateOne(
         { _id: conversion._id },
         { $set: { commissionRuleSnapshot: ruleSnapshot } },
@@ -164,16 +176,16 @@ export async function processConversionCommission({ conversion, company }) {
             tdsMinor: 0,
             netAmountMinor: commissionMinor,
             currency: conversion.currency,
-            status: initialStatus,
-            availableAt,
+            status: needsOrderVerification ? COMMISSION_STATUS.PENDING : initialStatus,
+            availableAt: needsOrderVerification ? null : availableAt,
             ruleSnapshot,
             idempotencyKey,
-            notes: `${conversion.eventType} commission for event ${conversion.eventId}`, },
+            notes: needsOrderVerification ? 'Zero-payable order: reward locked pending independent order verification' : `${conversion.eventType} commission for event ${conversion.eventId}`, },
         ],
         session ? { session } : {}
       );
 
-      await createNotification({
+      if (!existingSession) await createNotification({
         userId: conversion.affiliateUserId,
         companyId: conversion.companyId,
         type: 'commission_earned',
@@ -181,7 +193,8 @@ export async function processConversionCommission({ conversion, company }) {
         message: `You earned a ${conversion.eventType} commission via code ${conversion.referralCode}.`,
         link: '/affiliate/earnings', });
 
-      return entry; }); }
+      return entry; };
+    return existingSession ? createCredit(existingSession) : withTransaction(createCredit); }
 
   // Handle refund / partial refund / cancellation reversals
   if (
@@ -190,16 +203,31 @@ export async function processConversionCommission({ conversion, company }) {
     conversion.paymentStatus === 'refunded' ||
     conversion.paymentStatus === 'partially_refunded'
   ) {
-    return processRefundReversal({ conversion }); }
+    return processRefundReversal({ conversion, session: existingSession }); }
 
   return null;
 }
 
-export async function processRefundReversal({ conversion }) {
-  return withTransaction(async (session) => {
-    // Find the original credit entry for this customer & partnership (prefer matching conversion or latest non-reversed credit)
+export async function processRefundReversal({ conversion, session: existingSession = null }) {
+  // The existing residual-credit calculation is not safe for repeated partial
+  // refunds. Keep the event for reconciliation instead of posting a wrong debit.
+  if (conversion.paymentStatus === 'partially_refunded') {
+    throw new Error('Partial refunds require manual reconciliation');
+  }
+  const reverseCredit = async (session) => {
+    // Reversals must only affect the specific paid order resolved at ingestion.
+    if (!conversion.originalConversionId) {
+      throw new Error('Refund is missing its original paid conversion reference'); }
+    const previousRefund = await Conversion.exists({
+      companyId: conversion.companyId,
+      originalConversionId: conversion.originalConversionId,
+      _id: { $ne: conversion._id },
+      paymentStatus: { $in: ['refunded', 'partially_refunded'] },
+    }).session(session);
+    if (previousRefund) throw new Error('Multiple refunds require manual reconciliation');
     const credits = await CommissionLedger.find({
       companyId: conversion.companyId,
+      conversionId: conversion.originalConversionId,
       affiliateUserId: conversion.affiliateUserId,
       partnershipId: conversion.partnershipId,
       entryType: { $in: ['commission_credit', 'renewal_credit'] },
@@ -211,6 +239,9 @@ export async function processRefundReversal({ conversion }) {
       return null; }
 
     const originalCredit = credits[0];
+    if (originalCredit.payoutRequestId || originalCredit.status === COMMISSION_STATUS.PAID || originalCredit.parentLedgerId) {
+      throw new Error('Refund requires manual reconciliation of previous refunds or payouts');
+    }
     const originalConversion = await Conversion.findById(originalCredit.conversionId).session(
       session || null
     );
@@ -231,6 +262,9 @@ export async function processRefundReversal({ conversion }) {
         : conversion.amountMinor;
 
     const origOrderAmount = originalConversion?.amountMinor || refundAmountMinor;
+    if (!originalConversion || origOrderAmount <= 0 || refundAmountMinor !== origOrderAmount) {
+      throw new Error('Refund amount requires manual reconciliation');
+    }
     let reversalMinor = remainingReversibleMinor;
     let isPartial = false;
 
@@ -303,7 +337,7 @@ export async function processRefundReversal({ conversion }) {
         session ? { session } : {}
       ); }
 
-    await createNotification({
+    if (!existingSession) await createNotification({
       userId: conversion.affiliateUserId,
       companyId: conversion.companyId,
       type: 'commission_reversed',
@@ -311,7 +345,30 @@ export async function processRefundReversal({ conversion }) {
       message: `A ${isPartial ? 'partial ' : ''}refund was recorded for event ${conversion.eventId}.`,
       link: '/affiliate/earnings', });
 
-    return reversalEntry; });
+    return reversalEntry; };
+  return existingSession ? reverseCredit(existingSession) : withTransaction(reverseCredit);
+}
+
+export async function approveCompanyCommission({ companyId, ledgerId, actor, evidence, meta }) {
+  const reference = typeof evidence === 'string' ? evidence.trim() : '';
+  if (reference.length < 5 || reference.length > 500) throw new ValidationError('Provide an order verification reference or review note (5–500 characters)');
+  return withTransaction(async (session) => {
+    const entry = await CommissionLedger.findOne({ _id: ledgerId, companyId }).session(session);
+    if (!entry) throw new NotFoundError('Commission not found');
+    if (entry.status !== COMMISSION_STATUS.PENDING || entry.direction !== 'credit' || !['commission_credit', 'renewal_credit'].includes(entry.entryType) || entry.payoutRequestId) {
+      throw new ConflictError('Only pending commission credits can be approved');
+    }
+    const order = await Conversion.findOne({ _id: entry.conversionId, companyId, paymentStatus: 'paid', processingStatus: 'processed', eventType: { $in: ['purchase', 'renewal'] } }).session(session);
+    if (!order) throw new ConflictError('A successfully processed purchase or renewal is required');
+    const refund = await Conversion.exists({ companyId, originalConversionId: order._id, eventType: { $in: ['refund', 'cancellation'] } }).session(session);
+    if (refund) throw new ConflictError('This order has a refund or cancellation requiring reconciliation');
+    entry.status = COMMISSION_STATUS.AVAILABLE;
+    entry.availableAt = new Date();
+    entry.set('ruleSnapshot', { ...(entry.ruleSnapshot || {}), requiresOrderVerification: false, manualReview: { actorUserId: String(actor._id), reviewedAt: new Date(), evidence: reference, verificationType: 'company_admin_attestation' } });
+    await entry.save({ session });
+    await AuditLog.create([{ actorUserId: actor._id, actorRole: actor.role, companyId, action: 'commission.approved', resourceType: 'CommissionLedger', resourceId: String(entry._id), details: { conversionId: String(order._id), evidence: reference, verificationType: 'company_admin_attestation' }, ipAddress: meta.ipAddress, userAgent: meta.userAgent }], { session });
+    return entry;
+  });
 }
 
 export async function maturePendingCommissions() {
@@ -319,7 +376,7 @@ export async function maturePendingCommissions() {
   const res = await CommissionLedger.updateMany(
     {
       status: COMMISSION_STATUS.PENDING,
-      availableAt: { $lte: now }, },
+      availableAt: { $type: 'date', $lte: now }, },
     { $set: { status: COMMISSION_STATUS.AVAILABLE } }
   );
   return { maturedCount: res.modifiedCount || 0 };

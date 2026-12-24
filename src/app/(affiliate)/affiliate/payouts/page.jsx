@@ -7,7 +7,7 @@ import { apiRequest } from '@/lib/api-client';
 import { useToast } from '@/components/providers/AppProviders';
 import { formatCurrencyMinor, formatDateTime } from '@/utils/format';
 import DataTable from '@/components/tables/DataTable';
-import { Button, Card, Input, Modal, Select, StatusBadge } from '@/components/ui';
+import { Button, Card, Input, Modal, Select, StatusBadge, PayoutStatus } from '@/components/ui';
 
 export default function AffiliatePayoutsPage() {
   const { toast } = useToast();
@@ -123,7 +123,7 @@ export default function AffiliatePayoutsPage() {
     { key: 'gross', header: 'Requested', render: (p) => formatCurrencyMinor(p.requestedAmountMinor, p.currency) },
     { key: 'tds', header: 'TDS', render: (p) => formatCurrencyMinor(p.tdsMinor, p.currency) },
     { key: 'net', header: 'Net Payable', render: (p) => <strong>{formatCurrencyMinor(p.netPayableMinor, p.currency)}</strong> },
-    { key: 'status', header: 'Status', render: (p) => <StatusBadge status={p.status} /> },
+    { key: 'status', header: 'Status', render: (p) => <PayoutStatus payout={p} /> },
     { key: 'notes', header: 'Notes', render: (p) => p.rejectionReason || p.failureReason || p.notes || '—' },
     { key: 'createdAt', header: 'Requested At', render: (p) => formatDateTime(p.createdAt) },
   ];

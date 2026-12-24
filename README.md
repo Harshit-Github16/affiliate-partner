@@ -1,6 +1,8 @@
 # GrowPartner — Affiliate & Influencer Partnership Management SaaS
 
-GrowPartner is a production-ready multi-tenant Affiliate & Influencer Partnership Management platform built inside a single unified Next.js App Router application (`src/`).
+GrowPartner is a multi-tenant affiliate and influencer partnership management application built with Next.js App Router (`src/`). Production readiness requires the security, payment and operational work described in the product roadmap.
+
+See [Product documentation and roadmap](docs/PRODUCT_ROADMAP.md) for current capabilities, known gaps, integration boundaries and planned releases.
 
 ## Tech Stack
 - **Frontend**: Next.js (App Router, JS/JSX), Tailwind CSS, TanStack Query, React Hook Form, Zod, Recharts, Lucide React, Framer Motion

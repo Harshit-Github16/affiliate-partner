@@ -19,6 +19,7 @@ const CompanySchema = new mongoose.Schema(
     logoUrl: { type: String, default: '' },
     description: { type: String, default: '', maxlength: 2000 },
     isPublic: { type: Boolean, default: false, index: true },
+    onboardingVerificationPending: { type: Boolean, default: false },
     status: {
       type: String,
       enum: Object.values(COMPANY_STATUS),

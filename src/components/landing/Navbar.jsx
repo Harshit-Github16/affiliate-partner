@@ -9,7 +9,9 @@ import { Button } from '@/components/ui';
 const NAV_LINKS = [
   { href: '#workflow', label: 'Platform' },
   { href: '#companies', label: 'Partnerships' },
+  { href: '#steps', label: 'How it works' },
   { href: '#developers', label: 'For Developers' },
+  { href: '/docs', label: 'Docs' },
   { href: '#pricing', label: 'Pricing' },
   { href: '#book-demo', label: 'Book a Demo' },
   { href: '#for-companies', label: 'For Companies' },
@@ -26,7 +28,7 @@ export default function Navbar() {
           <BrandLogo />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 xl:flex">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
@@ -38,7 +40,7 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2.5 xl:flex">
           <Link href="/login" className="px-4 py-2 text-xs font-semibold text-[#1c3025]">Sign In</Link>
           <Link href="/register" className="rounded-md bg-[#1c3025] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#3c5c41]">Join as Partner</Link>
         </div>
@@ -46,15 +48,17 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          aria-label="Toggle menu"
-          className="rounded-lg border border-[#cbd5c9] bg-white p-2 text-[#1c3025] lg:hidden"
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileOpen}
+          aria-controls={mobileOpen ? 'mobile-navigation' : undefined}
+          className="rounded-lg border border-[#cbd5c9] bg-white p-2 text-[#1c3025] xl:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="space-y-3 border-t border-[#dfe5dc] bg-[#f5f5f0] px-5 py-4 text-[#16241f] lg:hidden">
+        <div id="mobile-navigation" className="max-h-[calc(100vh-4rem)] space-y-3 overflow-y-auto border-t border-[#dfe5dc] bg-[#f5f5f0] px-5 py-4 text-[#16241f] xl:hidden">
           <div className="flex flex-col space-y-1">
             {NAV_LINKS.map((link) => (
               <a

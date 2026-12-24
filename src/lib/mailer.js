@@ -15,6 +15,10 @@ function getTransporter() {
     host,
     port: Number(process.env.EMAIL_PORT || 587),
     secure: Number(process.env.EMAIL_PORT) === 465,
+    requireTLS: Number(process.env.EMAIL_PORT || 587) !== 465,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     auth: { user, pass }, });
   return transporter;
 }
@@ -24,9 +28,7 @@ export async function sendEmail({ to, subject, html, text }) {
   const transport = getTransporter();
 
   if (!transport) {
-    if (process.env.NODE_ENV !== 'test') {
-      console.info(`[Mailer Preview] To: ${to} | Subject: ${subject}`); }
-    return { delivered: false, preview: true, to, subject }; }
+    return { delivered: false, preview: true }; }
 
   const info = await transport.sendMail({ from, to, subject, html, text });
   return { delivered: true, messageId: info.messageId };

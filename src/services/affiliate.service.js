@@ -26,9 +26,15 @@ import {
   User,
 } from '@/models';
 import { createNotification } from './notification.service';
+import { enqueueEmailJob } from '@/jobs/queues';
 
 export async function getAffiliateDashboard(affiliateUserId) {
   await connectDB();
+
+  const convertedCustomerIds = await Conversion.distinct('customerId', { affiliateUserId });
+  const customerScopeFilter = convertedCustomerIds.length
+    ? { $or: [{ affiliateUserId }, { _id: { $in: convertedCustomerIds } }] }
+    : { affiliateUserId };
 
   const [
     activePartnerships,
@@ -42,7 +48,7 @@ export async function getAffiliateDashboard(affiliateUserId) {
     recentCustomers,
   ] = await Promise.all([
     Partnership.countDocuments({ affiliateUserId, status: PARTNERSHIP_STATUS.ACTIVE }),
-    Customer.countDocuments({ affiliateUserId }),
+    Customer.countDocuments(customerScopeFilter),
     Conversion.countDocuments({
       affiliateUserId,
       eventType: { $in: ['purchase', 'renewal'] },
@@ -65,7 +71,7 @@ export async function getAffiliateDashboard(affiliateUserId) {
     Customer.aggregate([
       {
         $match: {
-          affiliateUserId,
+          ...customerScopeFilter,
           createdAt: { $gte: new Date(Date.now() - 180 * 24 * 60 * 60 * 1000) }, }, },
       {
         $group: {
@@ -96,8 +102,8 @@ export async function getAffiliateDashboard(affiliateUserId) {
       { $match: { affiliateUserId } },
       { $group: { _id: '$eventType', count: { $sum: 1 }, amountMinor: { $sum: '$amountMinor' } } },
     ]),
-    Customer.find({ affiliateUserId })
-      .select('name email externalCustomerId referralCode attributedAt totalConversions companyId currentPlan')
+    Customer.find(customerScopeFilter)
+      .select('name email externalCustomerId referralCode attributedAt totalConversions companyId currentPlan identitySource')
       .populate('companyId', 'name settings.defaultCurrency')
       .sort({ attributedAt: -1, _id: -1 })
       .limit(5)
@@ -126,12 +132,19 @@ export async function getAffiliateDashboard(affiliateUserId) {
   const recentCustomerPurchases = recentCustomers.length ? await Conversion.aggregate([
     { $match: { affiliateUserId, customerId: { $in: recentCustomers.map((customer) => customer._id) }, eventType: { $in: ['purchase', 'renewal'] }, paymentStatus: 'paid' } },
     { $sort: { occurredAt: -1, _id: -1 } },
-    { $group: { _id: '$customerId', purchase: { $first: { plan: '$plan', occurredAt: '$occurredAt', amountMinor: '$amountMinor', originalPriceMinor: '$originalPriceMinor', discountMinor: '$discountMinor', currency: '$currency' } } } },
+    { $group: { _id: '$customerId', purchase: { $first: { plan: '$plan', occurredAt: '$occurredAt', amountMinor: '$amountMinor', originalPriceMinor: '$originalPriceMinor', discountMinor: '$discountMinor', currency: '$currency', referralCode: '$referralCode', couponCode: '$couponCode' } } } },
   ]) : [];
   const recentPurchasesByCustomer = new Map(recentCustomerPurchases.map((entry) => [String(entry._id), entry.purchase]));
 
   return {
-    recentCustomers: recentCustomers.map((customer) => ({ ...customer, latestPurchase: recentPurchasesByCustomer.get(String(customer._id)) || null })),
+    recentCustomers: recentCustomers.map((customer) => {
+      const latestPurchase = recentPurchasesByCustomer.get(String(customer._id)) || null;
+      return {
+        ...customer,
+        referralCode: latestPurchase?.referralCode || latestPurchase?.couponCode || customer.referralCode,
+        latestPurchase,
+      };
+    }),
     stats: {
       totalEarningsMinor,
       availableBalanceMinor,
@@ -229,7 +242,7 @@ export async function applyToCompany({ affiliateUserId, input }) {
   const admins = await User.find({
     companyId: company._id,
     role: ROLES.COMPANY_ADMIN,
-    status: 'active', }).select('_id');
+    status: 'active', }).select('_id email');
 
   await Promise.all(
     admins.map((admin) =>
@@ -242,6 +255,11 @@ export async function applyToCompany({ affiliateUserId, input }) {
         link: '/company/applications', })
     )
   );
+
+  await Promise.all(admins.map((admin) => enqueueEmailJob({
+    to: admin.email, subject: 'New GrowPartner partner application',
+    text: 'A partner has applied to your program. Sign in to your company workspace and open Applications to review it.',
+  })));
 
   return application;
 }
@@ -338,14 +356,19 @@ export async function listAffiliateApplications(affiliateUserId, { page, limit, 
 
 export async function listAffiliateCustomers(affiliateUserId, { page, limit, skip }) {
   await connectDB();
+  const convertedCustomerIds = await Conversion.distinct('customerId', { affiliateUserId });
+  const filter = convertedCustomerIds.length
+    ? { $or: [{ affiliateUserId }, { _id: { $in: convertedCustomerIds } }] }
+    : { affiliateUserId };
+
   const [items, total] = await Promise.all([
-    Customer.find({ affiliateUserId })
+    Customer.find(filter)
       .populate('companyId', 'name settings.defaultCurrency')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
       .lean(),
-    Customer.countDocuments({ affiliateUserId }),
+    Customer.countDocuments(filter),
   ]);
   const customerIds = items.map((item) => item._id);
   const purchases = customerIds.length
@@ -359,7 +382,7 @@ export async function listAffiliateCustomers(affiliateUserId, { page, limit, ski
       { $sort: { occurredAt: -1 } },
       { $group: { _id: '$customerId', purchase: { $first: '$$ROOT' } } },
       { $replaceRoot: { newRoot: '$purchase' } },
-      { $project: { customerId: 1, plan: 1, occurredAt: 1, amountMinor: 1, originalPriceMinor: 1, discountMinor: 1, currency: 1 } },
+      { $project: { customerId: 1, plan: 1, occurredAt: 1, amountMinor: 1, originalPriceMinor: 1, discountMinor: 1, currency: 1, referralCode: 1, couponCode: 1 } },
     ])
     : [];
   const latestPurchaseByCustomer = new Map();
@@ -368,7 +391,14 @@ export async function listAffiliateCustomers(affiliateUserId, { page, limit, ski
     if (!latestPurchaseByCustomer.has(id)) latestPurchaseByCustomer.set(id, purchase);
   }
   return {
-    items: items.map((item) => ({ ...item, latestPurchase: latestPurchaseByCustomer.get(String(item._id)) || null })),
+    items: items.map((item) => {
+      const latestPurchase = latestPurchaseByCustomer.get(String(item._id)) || null;
+      return {
+        ...item,
+        referralCode: latestPurchase?.referralCode || latestPurchase?.couponCode || item.referralCode,
+        latestPurchase,
+      };
+    }),
     pagination: buildPaginationMeta({ total, page, limit }),
   };
 }

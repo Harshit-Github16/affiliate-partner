@@ -17,13 +17,6 @@ const addSchema = z.object({
   fullName: z.string().min(2, 'Full name required'),
   email: z.string().email('Valid email required'),
   mobile: z.string().optional(),
-  password: z
-    .string()
-    .refine(
-      (val) => !val || (val.length >= 8 && /[A-Z]/.test(val) && /[0-9]/.test(val)),
-      'Min 8 chars, 1 uppercase, 1 number'
-    )
-    .optional(),
   affiliateType: z.enum(['affiliate', 'influencer', 'creator']),
   commissionType: z.enum(['percentage', 'fixed']),
   commissionValueInput: z.coerce.number().positive('Must be greater than 0'),
@@ -74,7 +67,6 @@ function CompanyAffiliatesInner() {
       fullName: '',
       email: '',
       mobile: '',
-      password: '',
       affiliateType: 'affiliate',
       commissionType: 'percentage',
       commissionValueInput: 20,
@@ -96,7 +88,6 @@ function CompanyAffiliatesInner() {
           fullName: values.fullName,
           email: values.email,
           mobile: values.mobile,
-          ...(values.password ? { password: values.password } : {}),
           affiliateType: values.affiliateType,
           commissionType: values.commissionType,
           commissionValue,
@@ -106,7 +97,7 @@ function CompanyAffiliatesInner() {
       queryClient.invalidateQueries({ queryKey: ['company', 'affiliates'] });
       toast(
         res.caseType === 'invited_new_affiliate'
-          ? 'Affiliate invitation created'
+          ? res.emailDelivery === 'unavailable' ? 'Invitation created, but email could not be sent. Check SMTP settings.' : res.emailDelivery === 'queued' ? 'Invitation email queued.' : 'Invitation email sent.'
           : 'Affiliate added and activated'
       );
       reset(); } catch (err) {
@@ -135,16 +126,7 @@ function CompanyAffiliatesInner() {
       if (!res.claimRequired) {
         toast(res.message);
         return; }
-      const fullUrl =
-        typeof window !== 'undefined' ? `${window.location.origin}${res.inviteUrl}` : res.inviteUrl;
-      await navigator.clipboard?.writeText(fullUrl).catch(() => null);
-      setInviteResult({
-        caseType: 'invited_new_affiliate',
-        affiliate: { email: res.email },
-        referralCode: { code: p.codes?.[0]?.code || '—' },
-        devInviteUrl: res.inviteUrl, });
-      setAddOpen(true);
-      toast('Claim link copied! Share it with the affiliate to activate.'); } catch (err) {
+      toast(res.emailDelivery === 'unavailable' ? 'Invitation email could not be sent. Check SMTP settings.' : res.emailDelivery === 'queued' ? 'Invitation email queued.' : 'Invitation email sent.'); } catch (err) {
       toast(err.message, 'error'); } }
 
   async function onActivateDirect(e) {
@@ -251,17 +233,8 @@ function CompanyAffiliatesInner() {
             </Button>
           ) : p.status === 'pending_acceptance' ? (
             <>
-              <Button
-                size="sm"
-                onClick={() => {
-                  setActivatePassword('');
-                  setActivateTarget(p);
-                }}
-              >
-                Activate
-              </Button>
               <Button size="sm" variant="secondary" onClick={() => handleCopyClaimLink(p)}>
-                Claim Link
+                Resend invite
               </Button>
             </>
           ) : p.status === 'active' ? (
@@ -328,8 +301,8 @@ function CompanyAffiliatesInner() {
               <p className="font-semibold">
                 {inviteResult.caseType === 'linked_existing_affiliate'
                   ? 'Existing GrowPartner Affiliate Linked!'
-                  : inviteResult.caseType === 'created_active_affiliate'
-                    ? 'Affiliate Created & Activated!'
+                  : inviteResult.caseType === 'created_pending_verification'
+                    ? 'Awaiting partner email verification'
                     : 'Secure Invitation Created!'}
               </p>
               <p>Partner: {inviteResult.affiliate.email}</p>
@@ -374,14 +347,6 @@ function CompanyAffiliatesInner() {
                 placeholder="RAHUL20"
                 error={errors.promoCode?.message}
                 {...register('promoCode')}
-              />
-              <Input
-                label="Account Password (Direct Activation)"
-                type="password"
-                placeholder="Min 8 chars, 1 uppercase, 1 number"
-                hint="Set a password to activate directly; leave blank for a claim link."
-                error={errors.password?.message}
-                {...register('password')}
               />
               <div className="sm:col-span-2">
                 <Input label="Optional Notes" error={errors.notes?.message} {...register('notes')} />

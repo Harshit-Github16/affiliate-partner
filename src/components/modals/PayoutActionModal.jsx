@@ -23,11 +23,11 @@ export default function PayoutActionModal({ payout, apiBasePath, onClose, onUpda
   }
   if (payout.status === 'approved') {
     availableActions.push({ value: 'mark_processing', label: 'Mark as Processing' });
-    availableActions.push({ value: 'mark_paid', label: 'Record Payment & Mark Paid' });
+    availableActions.push({ value: 'mark_paid', label: 'Record manual payment' });
     availableActions.push({ value: 'reject', label: 'Reject Payout' });
   }
   if (payout.status === 'processing') {
-    availableActions.push({ value: 'mark_paid', label: 'Record Payment & Mark Paid' });
+    availableActions.push({ value: 'mark_paid', label: 'Record manual payment' });
     availableActions.push({ value: 'mark_failed', label: 'Mark Payment Failed' });
   }
 
@@ -78,7 +78,7 @@ export default function PayoutActionModal({ payout, apiBasePath, onClose, onUpda
           </div>
           <div className="flex items-center justify-between">
             <span className="text-white/60">Current Status</span>
-            <StatusBadge status={payout.status} />
+            {payout.status === 'paid' ? <span className="text-white/85">{payout.settlementEvidence === 'provider_confirmed' ? 'Provider confirmed' : payout.settlementEvidence === 'manual_recorded' ? 'Manually recorded' : 'Paid · evidence unverified'}</span> : <StatusBadge status={payout.status} />}
           </div>
         </div>
 

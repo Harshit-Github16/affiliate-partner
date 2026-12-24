@@ -12,9 +12,9 @@ export async function GET(req) {
     await requireAuth(req, { roles: [ROLES.SUPER_ADMIN] });
     const url = new URL(req.url);
     const params = parsePaginationParams(url.searchParams);
-    const filter = {};
+    const filter = { status: { $ne: 'pending_verification' } };
 
-    if (params.status) filter.status = params.status;
+    if (params.status && params.status !== 'pending_verification') filter.status = params.status;
     if (url.searchParams.get('setupPending') === 'true') {
       filter.status = 'approved';
       filter.setupCompanyId = null;

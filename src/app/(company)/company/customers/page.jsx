@@ -18,7 +18,7 @@ export default function CompanyCustomersPage() {
 
   const columns = [
     { key: 'externalCustomerId', header: 'Customer ID', render: (c) => <span className="font-mono">{c.externalCustomerId}</span> },
-    { key: 'email', header: 'Email / Name', render: (c) => c.email || c.name || '—' },
+    { key: 'email', header: 'Email / Name', render: (c) => <div>{c.email || c.name || '—'}{c.identitySource !== 'server_asserted' && <p className="mt-1 text-xs text-[#8b7247]">Awaiting company verification</p>}</div> },
     { key: 'affiliate', header: 'Referred By', render: (c) => c.affiliateUserId?.name || '—' },
     { key: 'referralCode', header: 'Code', render: (c) => <Badge tone="indigo">{c.referralCode}</Badge> },
     { key: 'attributionSource', header: 'Source', render: (c) => <span className="capitalize">{c.attributionSource.replace('_', ' ')}</span> },

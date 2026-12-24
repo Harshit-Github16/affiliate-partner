@@ -6,7 +6,7 @@ import { apiRequest } from '@/lib/api-client';
 import { formatCurrencyMinor, formatDateTime } from '@/utils/format';
 import DataTable from '@/components/tables/DataTable';
 import PayoutActionModal from '@/components/modals/PayoutActionModal';
-import { Button, StatusBadge } from '@/components/ui';
+import { Button, PayoutStatus } from '@/components/ui';
 
 export default function AdminPayoutsPage() {
   const queryClient = useQueryClient();
@@ -35,7 +35,7 @@ export default function AdminPayoutsPage() {
       render: (p) => (
         <span className="font-semibold">{formatCurrencyMinor(p.netPayableMinor, p.currency)}</span>
       ), },
-    { key: 'status', header: 'Status', render: (p) => <StatusBadge status={p.status} /> },
+    { key: 'status', header: 'Status', render: (p) => <PayoutStatus payout={p} /> },
     { key: 'createdAt', header: 'Requested', render: (p) => formatDateTime(p.createdAt) },
     {
       key: 'actions',
@@ -52,7 +52,7 @@ export default function AdminPayoutsPage() {
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Global Payout Requests</h1>
         <p className="text-xs text-slate-500">
-          Review, approve, process, and record payment confirmations across the platform.
+          Review, approve, process, and record payout details across the platform.
         </p>
       </div>
 

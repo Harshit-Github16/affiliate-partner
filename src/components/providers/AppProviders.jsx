@@ -1,8 +1,8 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/api-client';
+import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiRequest, shouldRetryQuery } from '@/lib/api-client';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 
 const ToastContext = createContext({ toast: () => {} });
@@ -17,13 +17,20 @@ export function useBreadcrumb() {
 }
 
 export function useAuth() {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: ['auth', 'me'],
     queryFn: async () => {
       const data = await apiRequest('/api/auth/me');
+      const previous = queryClient.getQueryData(['auth', 'me']);
+      if (previous && (previous.id !== data.user.id || previous.role !== data.user.role || previous.companyId !== data.user.companyId)) {
+        queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'auth' });
+      }
       return data.user; },
     retry: false,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: false,
+    refetchOnWindowFocus: true,
     gcTime: 15 * 60 * 1000, });
 }
 
@@ -35,7 +42,9 @@ export default function AppProviders({ children }) {
           queries: {
             staleTime: 60 * 1000,
             gcTime: 10 * 60 * 1000,
-            refetchOnWindowFocus: false, }, }, })
+            refetchOnWindowFocus: false,
+            retryOnMount: false,
+            retry: shouldRetryQuery, }, }, })
   );
 
   const [toasts, setToasts] = useState([]);
@@ -49,6 +58,18 @@ export default function AppProviders({ children }) {
       // ignore
     }
   }, []);
+
+  useEffect(() => {
+    function onStorage(event) {
+      if (event.key !== 'gp_auth_changed') return;
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'auth' });
+      queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
+    }
+    function onAuthStale() { queryClient.invalidateQueries({ queryKey: ['auth', 'me'] }); }
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('gp:auth-stale', onAuthStale);
+    return () => { window.removeEventListener('storage', onStorage); window.removeEventListener('gp:auth-stale', onAuthStale); };
+  }, [queryClient]);
 
   const setBreadcrumbLabel = useCallback((segment, label) => {
     if (!segment || !label) return;

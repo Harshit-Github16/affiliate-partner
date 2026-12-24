@@ -7,6 +7,7 @@ import {
 } from '@/lib/constants';
 import { hashPassword } from '@/lib/auth';
 import { generateToken, sha256 } from '@/lib/crypto';
+import { getAppUrl } from '@/lib/app-url';
 import { ConflictError, NotFoundError, ValidationError } from '@/lib/errors';
 import { connectDB } from '@/lib/mongodb';
 import { revokeAllUserSessions } from '@/lib/session';
@@ -29,6 +30,7 @@ import {
 } from '@/models';
 import { recordAuditLog } from './audit.service';
 import { formatApiKeyForAuthorizedOwner, provisionApiKeyForCompany } from './integration.service';
+import { issueAccountInvite, issueEmailVerification } from './auth.service';
 
 function slugify(name) {
   return String(name)
@@ -114,6 +116,7 @@ export async function getSuperAdminDashboard() {
 
 export async function createCompanyWithAdmin(input, actor, meta = {}) {
   await connectDB();
+  if (!process.env.AUTH_SECRET) throw new Error('AUTH_SECRET is required for email OTP verification');
 
   const existingAdmin = await User.findOne({ email: input.adminEmail }).lean();
   if (existingAdmin) {
@@ -136,10 +139,11 @@ export async function createCompanyWithAdmin(input, actor, meta = {}) {
     logoUrl: input.logoUrl || '',
     isPublic: input.isPublic,
     settings: { attributionWindowDays: input.attributionWindowDays ?? 30 },
-    status: COMPANY_STATUS.ACTIVE,
+    status: COMPANY_STATUS.INACTIVE,
+    onboardingVerificationPending: true,
     createdBy: actor._id, });
 
-  const hasPassword = Boolean(input.adminPassword && !input.sendInviteOnly);
+  const hasPassword = false;
   const passwordHash = hasPassword ? await hashPassword(input.adminPassword) : null;
 
   const adminUser = await User.create({
@@ -149,8 +153,8 @@ export async function createCompanyWithAdmin(input, actor, meta = {}) {
     passwordHash,
     role: ROLES.COMPANY_ADMIN,
     companyId: company._id,
-    status: hasPassword ? USER_STATUS.ACTIVE : USER_STATUS.PENDING_INVITE,
-    emailVerifiedAt: hasPassword ? new Date() : null, });
+    status: hasPassword ? USER_STATUS.PENDING_VERIFICATION : USER_STATUS.PENDING_INVITE,
+    emailVerifiedAt: null, });
 
   // Create default program (20% standard commission)
   await CompanyProgram.create({
@@ -170,23 +174,15 @@ export async function createCompanyWithAdmin(input, actor, meta = {}) {
     name: 'Default Production Key', });
 
   let inviteToken = null;
+  const verification = hasPassword ? await issueEmailVerification(adminUser) : null;
+  let emailDelivery = verification?.delivery || null;
+  let inviteOtp = null;
   if (!hasPassword) {
-    inviteToken = generateToken(24);
-    await AuthToken.create({
-      tokenHash: sha256(inviteToken),
-      type: 'company_admin_invite',
-      userId: adminUser._id,
-      email: adminUser.email,
-      metadata: { companyId: String(company._id) },
-      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), });
-
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || 'http://localhost:3000';
-    const inviteUrl = `${appUrl}/accept-invite?token=${inviteToken}`;
-    await enqueueEmailJob({
-      to: adminUser.email,
-      subject: `Welcome to GrowPartner — Set up ${company.name}`,
-      html: `<p>Your company <strong>${company.name}</strong> is ready on GrowPartner.</p><p>Accept your admin invitation: <a href="${inviteUrl}">${inviteUrl}</a></p>`,
-      text: `Accept your admin invitation: ${inviteUrl}`, }); }
+    const invite = await issueAccountInvite({ user: adminUser, type: 'company_admin_invite', metadata: { companyId: String(company._id) }, subject: `Welcome to GrowPartner — Set up ${company.name}` });
+    inviteToken = invite.token;
+    inviteOtp = invite.otp;
+    emailDelivery = invite.delivery;
+  }
 
   await recordAuditLog({
     actorUserId: actor._id,
@@ -212,6 +208,9 @@ export async function createCompanyWithAdmin(input, actor, meta = {}) {
       status: adminUser.status, },
     apiKey,
     rawSecretKey,
+    emailDelivery: emailDelivery?.delivered ? 'sent' : emailDelivery?.queued ? 'queued' : 'unavailable',
+    ...(process.env.NODE_ENV === 'test' && verification ? { testVerificationToken: verification.token, testVerificationOtp: verification.otp } : {}),
+    ...(process.env.NODE_ENV === 'test' && inviteOtp ? { testInviteOtp: inviteOtp } : {}),
     ...(process.env.NODE_ENV !== 'production' && inviteToken
       ? { devInviteToken: inviteToken, devInviteUrl: `/accept-invite?token=${inviteToken}` }
       : {}), };
@@ -305,6 +304,7 @@ export async function updateCompanyAdmin(companyId, updates, actor, meta = {}) {
   await connectDB();
   const company = await Company.findById(companyId);
   if (!company) throw new NotFoundError('Company not found');
+  if (updates.status === COMPANY_STATUS.ACTIVE && company.onboardingVerificationPending) throw new ValidationError('Company admin must verify email with OTP before activation');
 
   const prevStatus = company.status;
   Object.assign(company, updates);
@@ -345,7 +345,7 @@ export async function resetCompanyAdminAccess(companyId, adminUserId, actor, met
     email: adminUser.email,
     expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), });
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || 'http://localhost:3000';
+  const appUrl = getAppUrl();
   const resetUrl = `${appUrl}/reset-password?token=${rawToken}`;
   await enqueueEmailJob({
     to: adminUser.email,

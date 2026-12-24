@@ -15,8 +15,8 @@ export async function PATCH(req, context) {
     const parsed = reviewCompanyRegistrationRequestSchema.parse(await req.json());
     await connectDB();
 
-    const request = await CompanyRegistrationRequest.findByIdAndUpdate(
-      id,
+    const request = await CompanyRegistrationRequest.findOneAndUpdate(
+      { _id: id, status: { $ne: 'pending_verification' } },
       {
         ...parsed,
         reviewedBy: user._id,

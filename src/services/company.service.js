@@ -5,10 +5,9 @@ import {
   ROLES,
   USER_STATUS,
 } from '@/lib/constants';
-import { hashPassword } from '@/lib/auth';
-import { generateToken, sha256 } from '@/lib/crypto';
 import {
   ConflictError,
+  ForbiddenError,
   NotFoundError,
   ValidationError,
 } from '@/lib/errors';
@@ -36,6 +35,7 @@ import {
 import { recordAuditLog } from './audit.service';
 import { createNotification } from './notification.service';
 import { formatApiKeyForAuthorizedOwner, provisionApiKeyForCompany } from './integration.service';
+import { issueAccountInvite } from './auth.service';
 
 export async function getCompanyDashboard(companyId) {
   await connectDB();
@@ -139,7 +139,8 @@ export async function directAddAffiliate({ companyId, input, actor, meta = {} })
   let profile = null;
   let isNewAccount = false;
   let inviteToken = null;
-  const hasPassword = Boolean(input.password);
+  let inviteOtp = null;
+  let inviteDelivery = null;
 
   if (user) {
     if (user.role !== ROLES.AFFILIATE) {
@@ -155,21 +156,22 @@ export async function directAddAffiliate({ companyId, input, actor, meta = {} })
     if (existingPartnership) {
       throw new ConflictError('This affiliate already has a partnership with your company'); } } else {
     isNewAccount = true;
-    const passwordHash = hasPassword ? await hashPassword(input.password) : null;
     user = await User.create({
       name: input.fullName,
       email: input.email,
       mobile: input.mobile || '',
-      passwordHash,
+      passwordHash: null,
       role: ROLES.AFFILIATE,
-      status: hasPassword ? USER_STATUS.ACTIVE : USER_STATUS.PENDING_INVITE,
-      emailVerifiedAt: hasPassword ? new Date() : null, });
+      status: USER_STATUS.PENDING_INVITE,
+      emailVerifiedAt: null, });
     profile = await AffiliateProfile.create({
       userId: user._id,
-      affiliateType: input.affiliateType, }); }
+      affiliateType: input.affiliateType, });
+  }
 
-  const needsClaim = isNewAccount && !hasPassword;
-  const partnershipStatus = needsClaim
+  const needsClaim = isNewAccount;
+  const awaitingVerification = user.status !== USER_STATUS.ACTIVE || !user.emailVerifiedAt;
+  const partnershipStatus = needsClaim || awaitingVerification
     ? PARTNERSHIP_STATUS.PENDING_ACCEPTANCE
     : PARTNERSHIP_STATUS.ACTIVE;
 
@@ -197,31 +199,18 @@ export async function directAddAffiliate({ companyId, input, actor, meta = {} })
     createdBy: actor._id, });
 
   if (needsClaim) {
-    inviteToken = generateToken(24);
-    await AuthToken.create({
-      tokenHash: sha256(inviteToken),
-      type: 'affiliate_invite',
-      userId: user._id,
-      email: user.email,
-      metadata: {
-        companyId: String(companyId),
-        partnershipId: String(partnership._id), },
-      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), });
-
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || 'http://localhost:3000';
-    const claimUrl = `${appUrl}/accept-invite?token=${inviteToken}`;
-    await enqueueEmailJob({
-      to: user.email,
-      subject: `${company.name} invited you to partner on GrowPartner`,
-      html: `<p>Hi ${user.name},</p><p>${company.name} has invited you as a partner with promo code <strong>${referralCode.code}</strong>.</p><p>Claim your account: <a href="${claimUrl}">${claimUrl}</a></p>`,
-      text: `Claim your GrowPartner account: ${claimUrl}`, }); } else {
+    const invite = await issueAccountInvite({ user, type: 'affiliate_invite', metadata: { companyId: String(companyId), partnershipId: String(partnership._id) }, subject: `${company.name} invited you to partner on GrowPartner` });
+    inviteToken = invite.token;
+    inviteOtp = invite.otp;
+    inviteDelivery = invite.delivery; } else {
     await createNotification({
       userId: user._id,
       companyId,
       type: 'partnership_created',
       title: `New partnership with ${company.name}`,
       message: `You were added as a partner with code ${referralCode.code}.`,
-      link: '/affiliate/companies', }); }
+      link: '/affiliate/companies', });
+    if (!isNewAccount) await enqueueEmailJob({ to: user.email, subject: 'New GrowPartner partnership', text: `${company.name} added you to its partner program. Sign in to review your partnership and referral code.` }); }
 
   await recordAuditLog({
     actorUserId: actor._id,
@@ -238,10 +227,12 @@ export async function directAddAffiliate({ companyId, input, actor, meta = {} })
     caseType: needsClaim
       ? 'invited_new_affiliate'
       : isNewAccount
-        ? 'created_active_affiliate'
+        ? 'created_pending_verification'
         : 'linked_existing_affiliate',
     partnership,
     referralCode,
+    emailDelivery: inviteDelivery?.delivered ? 'sent' : inviteDelivery?.queued ? 'queued' : needsClaim ? 'unavailable' : null,
+    ...(process.env.NODE_ENV === 'test' && inviteOtp ? { testInviteOtp: inviteOtp } : {}),
     affiliate: {
       id: String(user._id),
       name: user.name,
@@ -294,6 +285,9 @@ export async function reviewApplication({ companyId, applicationId, input, actor
       message: input.rejectionReason || 'Your application was not approved at this time.',
       link: '/affiliate/applications', });
 
+    const applicant = await User.findById(application.affiliateUserId).select('email').lean();
+    if (applicant?.email) await enqueueEmailJob({ to: applicant.email, subject: 'Your GrowPartner application update', text: 'Your partnership application was not approved. Sign in to view your application details.' });
+
     await recordAuditLog({
       actorUserId: actor._id,
       actorRole: actor.role,
@@ -307,6 +301,8 @@ export async function reviewApplication({ companyId, applicationId, input, actor
     return { application }; }
 
   // Approve flow: commission configuration & promo code assignment required before eligible for promotion
+  const verifiedApplicant = await User.findById(application.affiliateUserId).select('status emailVerifiedAt').lean();
+  if (!verifiedApplicant || verifiedApplicant.status !== USER_STATUS.ACTIVE || !verifiedApplicant.emailVerifiedAt) throw new ValidationError('Partner must verify their email before approval');
   const hasFullSetup = Boolean(input.commissionType && input.commissionValue && input.promoCode);
   if (input.promoCode) {
     const existingCode = await ReferralCode.findOne({
@@ -366,6 +362,9 @@ export async function reviewApplication({ companyId, applicationId, input, actor
       : 'Your application was approved. Commission and promo code setup is pending.',
     link: '/affiliate/companies', });
 
+  const applicant = await User.findById(application.affiliateUserId).select('email').lean();
+  if (applicant?.email) await enqueueEmailJob({ to: applicant.email, subject: 'Your GrowPartner application was approved', text: hasFullSetup ? 'Your partnership application was approved. Sign in to view your referral link and promo code.' : 'Your partnership application was approved. Your company still needs to complete commission and promo code setup.' });
+
   await recordAuditLog({
     actorUserId: actor._id,
     actorRole: actor.role,
@@ -397,6 +396,8 @@ export async function setupPartnershipConfig({ companyId, partnershipId, input, 
     renewalCommissionType: input.renewalCommissionType || null,
     renewalCommissionValue: input.renewalCommissionValue ?? null, };
   if (partnership.status === PARTNERSHIP_STATUS.PENDING_SETUP) {
+    const affiliate = await User.findById(partnership.affiliateUserId).select('status emailVerifiedAt').lean();
+    if (!affiliate || affiliate.status !== USER_STATUS.ACTIVE || !affiliate.emailVerifiedAt) throw new ValidationError('Partner must verify their email before activation');
     partnership.status = PARTNERSHIP_STATUS.ACTIVE; }
   await partnership.save();
 
@@ -430,6 +431,7 @@ export async function reissueAffiliateInvite({ companyId, partnershipId }) {
       claimRequired: false,
       email: user.email,
       message: 'Affiliate already has an account and can accept from Affiliate -> My Companies.', }; }
+  if (user.status !== USER_STATUS.PENDING_INVITE) throw new ValidationError('This account is not awaiting an invitation. Ask the partner to request a verification code or contact support.');
 
   await AuthToken.updateMany(
     {
@@ -440,56 +442,12 @@ export async function reissueAffiliateInvite({ companyId, partnershipId }) {
     { $set: { usedAt: new Date() } }
   );
 
-  const inviteToken = generateToken(24);
-  await AuthToken.create({
-    tokenHash: sha256(inviteToken),
-    type: 'affiliate_invite',
-    userId: user._id,
-    email: user.email,
-    metadata: {
-      companyId: String(companyId),
-      partnershipId: String(partnership._id), },
-    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), });
-
-  return {
-    claimRequired: true,
-    email: user.email,
-    inviteUrl: `/accept-invite?token=${inviteToken}`, };
+  const invite = await issueAccountInvite({ user, type: 'affiliate_invite', metadata: { companyId: String(companyId), partnershipId: String(partnership._id) }, subject: 'Your GrowPartner partner invitation' });
+  return { claimRequired: true, email: user.email, emailDelivery: invite.delivery.delivered ? 'sent' : invite.delivery.queued ? 'queued' : 'unavailable', ...(process.env.NODE_ENV === 'test' ? { testInviteToken: invite.token, testInviteOtp: invite.otp } : {}) };
 }
 
-export async function activateDirectAffiliate({ companyId, partnershipId, password }) {
-  await connectDB();
-  const partnership = await Partnership.findOne({ _id: partnershipId, companyId });
-  if (!partnership) throw new NotFoundError('Partnership not found');
-
-  const user = await User.findById(partnership.affiliateUserId).select('+passwordHash');
-  if (!user) throw new NotFoundError('Affiliate user not found');
-
-  if (!user.passwordHash) {
-    if (!password || password.length < 8 || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
-      throw new ValidationError(
-        'Set a password (min 8 chars, 1 uppercase, 1 number) to activate this affiliate account'
-      ); }
-    user.passwordHash = await hashPassword(password); }
-
-  user.status = USER_STATUS.ACTIVE;
-  user.emailVerifiedAt = user.emailVerifiedAt || new Date();
-  await user.save();
-
-  partnership.status = PARTNERSHIP_STATUS.ACTIVE;
-  partnership.acceptedAt = partnership.acceptedAt || new Date();
-  await partnership.save();
-
-  await AuthToken.updateMany(
-    {
-      userId: user._id,
-      type: 'affiliate_invite',
-      usedAt: null,
-      'metadata.partnershipId': String(partnership._id), },
-    { $set: { usedAt: new Date() } }
-  );
-
-  return { partnership, email: user.email };
+export async function activateDirectAffiliate() {
+  throw new ValidationError('Send the partner an email invitation so they can set their own password and verify their OTP.');
 }
 
 export async function listCompanyPartnerships(companyId, { page, limit, skip, search, status }) {
@@ -593,6 +551,7 @@ export async function listCompanyCustomers(companyId, { page, limit, skip, searc
   return {
     items: items.map((item) => ({
       ...item,
+      currentPlan: item.identitySource === 'server_asserted' ? item.currentPlan : null,
       defaultCurrency,
       latestPurchase: latestMap.get(String(item._id)) || null,
     })),
@@ -626,7 +585,7 @@ export async function listCompanyCommissions(companyId, { page, limit, skip, sta
   const [items, total, rules, programs] = await Promise.all([
     CommissionLedger.find(filter)
       .populate('affiliateUserId', 'name email')
-      .populate('conversionId', 'eventId eventType amountMinor currency')
+      .populate('conversionId', 'eventId eventType amountMinor originalPriceMinor discountMinor currency plan paymentStatus processingStatus')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)

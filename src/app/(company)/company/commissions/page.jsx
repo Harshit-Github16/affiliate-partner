@@ -24,6 +24,9 @@ function CompanyCommissionsInner() {
   const [page, setPage] = useState(1);
   const [ruleOpen, setRuleOpen] = useState(false);
   const [selectedPayout, setSelectedPayout] = useState(null);
+  const [selectedCommission, setSelectedCommission] = useState(null);
+  const [evidence, setEvidence] = useState('');
+  const [approving, setApproving] = useState(false);
   const [ruleForm, setRuleForm] = useState({
     name: '',
     planId: '',
@@ -57,6 +60,19 @@ function CompanyCommissionsInner() {
       queryClient.invalidateQueries({ queryKey: ['company', 'commissions'] }); } catch (err) {
       toast(err.message, 'error'); } }
 
+  async function onApproveCommission(e) {
+    e.preventDefault();
+    setApproving(true);
+    try {
+      await apiRequest(`/api/companies/commissions/${selectedCommission._id}/approve`, { method: 'POST', body: { evidence } });
+      toast('Commission approved. Payment is pending.');
+      setSelectedCommission(null);
+      setEvidence('');
+      await queryClient.invalidateQueries({ queryKey: ['company', 'commissions'] });
+    } catch (err) { toast(err.message, 'error'); }
+    finally { setApproving(false); }
+  }
+
   const ledgerCols = [
     { key: 'affiliate', header: 'Affiliate', render: (e) => e.affiliateUserId?.name || '—' },
     { key: 'entryType', header: 'Entry', render: (e) => <span className="capitalize">{e.entryType.replace(/_/g, ' ')}</span> },
@@ -70,8 +86,9 @@ function CompanyCommissionsInner() {
           {formatCurrencyMinor(e.amountMinor, e.currency)}
         </span>
       ), },
-    { key: 'status', header: 'Status', render: (e) => <StatusBadge status={e.status} /> },
+    { key: 'status', header: 'Status', render: (e) => e.status === 'pending' && e.ruleSnapshot?.requiresOrderVerification ? <span className="text-amber-700">Locked · Order verification pending</span> : e.status === 'available' && e.direction === 'credit' ? <span className="text-green-700">Approved · Payment pending</span> : <StatusBadge status={e.status} /> },
     { key: 'createdAt', header: 'Date', render: (e) => formatDateTime(e.createdAt) },
+    { key: 'action', header: 'Action', render: (e) => e.status === 'pending' && e.direction === 'credit' && ['commission_credit', 'renewal_credit'].includes(e.entryType) ? <Button size="sm" variant="secondary" onClick={() => { setEvidence(''); setSelectedCommission(e); }}>Review &amp; approve</Button> : '—' },
   ];
 
   const payoutCols = [
@@ -235,6 +252,21 @@ function CompanyCommissionsInner() {
             <Button type="submit">Save Rule</Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal open={Boolean(selectedCommission)} onClose={() => { if (!approving) setSelectedCommission(null); }} title="Review commission" description="Verify the order using your company records before approving.">
+        {selectedCommission && <form onSubmit={onApproveCommission} className="space-y-4">
+          <div className="space-y-1 text-sm text-slate-700">
+            <p>Partner: {selectedCommission.affiliateUserId?.name || '—'}</p>
+            <p>Order event: {selectedCommission.conversionId?.eventId || '—'}</p>
+            <p>Plan: {selectedCommission.conversionId?.plan?.name || '—'}</p>
+            <p>Payable: {formatCurrencyMinor(selectedCommission.conversionId?.amountMinor ?? 0, selectedCommission.currency)}</p>
+            <p>Commission: {formatCurrencyMinor(selectedCommission.amountMinor, selectedCommission.currency)}</p>
+          </div>
+          <p className="text-xs text-slate-500">Approval records your review and makes the commission available for a payout request. It does not confirm a gateway payment or mark the partner as paid.</p>
+          <Input label="Order verification reference or review note" value={evidence} onChange={(e) => setEvidence(e.target.value)} minLength={5} maxLength={500} required placeholder="Order ID or how you verified it" />
+          <div className="flex justify-end gap-2"><Button type="button" variant="secondary" disabled={approving} onClick={() => setSelectedCommission(null)}>Cancel</Button><Button type="submit" loading={approving} disabled={approving}>Approve commission</Button></div>
+        </form>}
       </Modal>
 
       <PayoutActionModal

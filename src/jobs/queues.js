@@ -1,5 +1,6 @@
 import { Queue } from 'bullmq';
 import IORedis from 'ioredis';
+import { sendEmail } from '@/lib/mailer';
 
 const globalForQueues = globalThis;
 
@@ -20,7 +21,7 @@ function getQueueConnection() {
     enableOfflineQueue: false,
     lazyConnect: true,
     retryStrategy: () => null, });
-  conn.on('error', () => {});
+  conn.on('error', (error) => console.error('[Queue] Redis connection error', error.code || 'CONNECTION_ERROR'));
   cache.connection = conn;
   return conn;
 }
@@ -28,6 +29,18 @@ function getQueueConnection() {
 export async function enqueueEmailJob(payload) {
   if (process.env.NODE_ENV === 'test') {
     return { queued: false, skippedInTest: true }; }
+  // SMTP is the default so account emails do not silently depend on a worker.
+  // Queue mode is opt-in and requires a running Redis instance and worker.
+  if (process.env.EMAIL_DELIVERY_MODE !== 'queue') {
+    try {
+      const result = await sendEmail(payload);
+      if (!result.delivered) console.error('[Mailer] SMTP delivery is not configured');
+      return { queued: false, delivered: result.delivered };
+    } catch (error) {
+      console.error('[Mailer] SMTP delivery failed', error.code || 'DELIVERY_ERROR');
+      return { queued: false, delivered: false };
+    }
+  }
   try {
     const cache = globalForQueues.__gpQueues;
     const connection = getQueueConnection();
@@ -40,7 +53,8 @@ export async function enqueueEmailJob(payload) {
       backoff: { type: 'exponential', delay: 2000 },
       removeOnComplete: 100,
       removeOnFail: 200, });
-    return { queued: true, jobId: job.id }; } catch {
+    return { queued: true, jobId: job.id }; } catch (error) {
+    console.error('[Queue] Email enqueue failed', error.code || 'QUEUE_ERROR');
     return { queued: false }; }
 }
 
@@ -57,6 +71,7 @@ export async function enqueueCommissionMaturityJob(payload = {}) {
     const job = await cache.commissionQueue.add('mature-commissions', payload, {
       removeOnComplete: 50,
       removeOnFail: 100, });
-    return { queued: true, jobId: job.id }; } catch {
+    return { queued: true, jobId: job.id }; } catch (error) {
+    console.error('[Queue] Commission enqueue failed', error.code || 'QUEUE_ERROR');
     return { queued: false }; }
 }

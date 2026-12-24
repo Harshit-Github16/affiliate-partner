@@ -1,12 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import BrandLogo from '@/components/ui/BrandLogo';
-import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { apiRequest } from '@/lib/api-client';
 import { PARTNER_CATEGORIES } from '@/lib/constants';
@@ -20,16 +19,13 @@ const schema = z.object({
   affiliateType: z.enum(['affiliate', 'influencer', 'creator']),
   category: z.string().min(2, 'Category is required'),
   website: z.string().optional(),
-  password: z
-    .string()
-    .min(8, 'At least 8 characters')
-    .regex(/[A-Z]/, 'Include at least 1 uppercase letter')
-    .regex(/[0-9]/, 'Include at least 1 number'),
+
 });
 
 export default function RegisterPage() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
+  const [verificationEmail, setVerificationEmail] = useState('');
+  const [resending, setResending] = useState(false);
+  const [emailDelivery, setEmailDelivery] = useState('');
   const { toast } = useToast();
 
   const {
@@ -45,23 +41,30 @@ export default function RegisterPage() {
       affiliateType: 'affiliate',
       category: 'Finance & SaaS',
       website: '',
-      password: '',
     },
   });
 
   async function onSubmit(values) {
     try {
-      const data = await apiRequest('/api/auth/register', {
+      const result = await apiRequest('/api/auth/register', {
         method: 'POST',
         body: values,
       });
-      queryClient.setQueryData(['auth', 'me'], data.user);
-      toast('Account created! Welcome to GrowPartner.');
-      router.replace('/affiliate/dashboard');
+      setVerificationEmail(values.email);
+      setEmailDelivery(result.emailDelivery);
+      toast(result.emailDelivery === 'unavailable' ? 'Email delivery is unavailable. Please request another code later.' : 'Check your email to verify your account.');
     } catch (err) {
       toast(err.message, 'error');
     }
   }
+
+  async function resendVerification() {
+    setResending(true);
+    try { await apiRequest('/api/auth/resend-verification', { method: 'POST', body: { email: verificationEmail } }); toast('If verification is needed, instructions will be sent.'); }
+    catch (err) { toast(err.message, 'error'); }
+    finally { setResending(false); }
+  }
+
 
   return (
     <div className="grid w-full max-w-[1100px] overflow-hidden rounded-xl border border-[#dce5d8] bg-white shadow-[0_24px_80px_rgba(30,56,37,.09)] lg:grid-cols-[0.85fr_1.15fr]">
@@ -86,7 +89,7 @@ export default function RegisterPage() {
         <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#16241f] sm:text-4xl">Create your partner account</h1>
         <p className="mt-3 text-sm leading-6 text-[#758278]">For affiliates, influencers and creators ready to grow with brands.</p>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
+        {verificationEmail ? <div className="mt-8 rounded-lg border border-[#dce8d8] bg-[#f4f8f1] p-5"><h2 className="font-semibold text-[#263c2c]">Check your email</h2><p className="mt-2 text-sm leading-6 text-[#526756]">{emailDelivery === 'unavailable' ? 'Email delivery is currently unavailable. Please try resending later or contact support.' : `We sent a setup link and code to ${verificationEmail}. Open the link and enter both your password and code.`}</p><Button type="button" variant="secondary" loading={resending} onClick={resendVerification} className="mt-4">Resend setup email</Button></div> : <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
               label="Full Name"
@@ -145,19 +148,10 @@ export default function RegisterPage() {
             />
           </div>
 
-          <Input
-            label="Password"
-            type="password"
-            autoComplete="new-password"
-            placeholder="Min 8 chars, 1 uppercase, 1 number"
-            error={errors.password?.message}
-            {...register('password')}
-          />
-
           <Button type="submit" variant="primary" loading={isSubmitting} className="w-full py-3">
             Create partner account <ArrowRight className="h-4 w-4" />
           </Button>
-        </form>
+        </form>}
         <p className="mt-7 border-t border-[#e3eae0] pt-6 text-center text-sm text-[#758278]">
           Already have an account?{' '}
           <Link href="/login" className="font-semibold text-[#36553a] hover:underline">Sign in</Link>

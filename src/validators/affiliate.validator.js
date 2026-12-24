@@ -4,13 +4,6 @@ export const directAddAffiliateSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name is required').max(120),
   email: z.string().trim().email('Valid email is required').toLowerCase(),
   mobile: z.string().trim().min(7).max(20).optional().or(z.literal('')),
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters')
-    .regex(/[A-Z]/, 'Password must include 1 uppercase letter')
-    .regex(/[0-9]/, 'Password must include 1 number')
-    .optional()
-    .or(z.literal('')),
   affiliateType: z.enum(['affiliate', 'influencer', 'creator']).default('affiliate'),
   commissionType: z.enum(['percentage', 'fixed']),
   commissionValue: z.number().int().min(1, 'Commission value must be positive'),

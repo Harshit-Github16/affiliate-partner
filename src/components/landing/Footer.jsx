@@ -41,6 +41,7 @@ export default function Footer() {
           <div className="space-y-3 text-sm">
             <p className="font-semibold text-white">Developers &amp; Support</p>
             <ul className="space-y-2 text-white/60">
+              <li><Link href="/docs" className="transition-colors hover:text-white">Documentation</Link></li>
               <li><a href="/sdk/v1.js" className="transition-colors hover:text-white">JavaScript SDK v1.js</a></li>
               <li><a href="#steps" className="transition-colors hover:text-white">Enrollment Steps</a></li>
               <li><a href="#faq" className="transition-colors hover:text-white">FAQ</a></li>

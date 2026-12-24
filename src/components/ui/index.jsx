@@ -1,9 +1,9 @@
 'use client';
 
-import { forwardRef, useEffect, useState } from 'react';
+import React, { forwardRef, useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/utils/cn';
-import { X } from 'lucide-react';
+import { Info, X } from 'lucide-react';
 
 export function Button({
   children,
@@ -57,18 +57,24 @@ export function Button({
 }
 
 export const Input = forwardRef(function Input(
-  { label, error, hint, dark: _dark = true, className = '', ...props },
+  { label, error, hint, id, dark: _dark = true, className = '', ...props },
   ref
 ) {
+  const generatedId = useId();
+  const inputId = id || generatedId;
+  const descriptionId = error || hint ? `${inputId}-description` : undefined;
   return (
     <div className="space-y-1.5">
       {label && (
-        <label className="block text-xs font-medium text-white/80">
+        <label htmlFor={inputId} className="block text-xs font-medium text-white/80">
           {label}
         </label>
       )}
       <input
         ref={ref}
+        id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={descriptionId}
         className={cn(
           'w-full rounded-xl border border-[#3a4241] bg-[#142423] px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 transition-colors focus:border-white/45 focus:outline-none focus:ring-2 focus:ring-white/10',
           error && 'border-red-500/80 focus:border-red-400 focus:ring-red-500/20',
@@ -76,25 +82,31 @@ export const Input = forwardRef(function Input(
         )}
         {...props}
       />
-      {error && <p className="text-xs text-red-300">{error}</p>}
-      {!error && hint && <p className="text-xs text-white/55">{hint}</p>}
+      {error && <p id={descriptionId} className="text-xs text-red-300">{error}</p>}
+      {!error && hint && <p id={descriptionId} className="text-xs text-white/55">{hint}</p>}
     </div>
   );
 });
 
 export const Select = forwardRef(function Select(
-  { label, error, dark: _dark = true, children, className = '', ...props },
+  { label, error, id, dark: _dark = true, children, className = '', ...props },
   ref
 ) {
+  const generatedId = useId();
+  const inputId = id || generatedId;
+  const descriptionId = error ? `${inputId}-description` : undefined;
   return (
     <div className="space-y-1.5">
       {label && (
-        <label className="block text-xs font-medium text-white/80">
+        <label htmlFor={inputId} className="block text-xs font-medium text-white/80">
           {label}
         </label>
       )}
       <select
         ref={ref}
+        id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={descriptionId}
         className={cn(
           'w-full rounded-xl border border-[#3a4241] bg-[#142423] px-3.5 py-2.5 text-sm text-white transition-colors focus:border-white/45 focus:outline-none focus:ring-2 focus:ring-white/10',
           error && 'border-red-500/80',
@@ -104,7 +116,7 @@ export const Select = forwardRef(function Select(
       >
         {children}
       </select>
-      {error && <p className="text-xs text-red-300">{error}</p>}
+      {error && <p id={descriptionId} className="text-xs text-red-300">{error}</p>}
     </div>
   );
 });
@@ -171,6 +183,16 @@ export function StatusBadge({ status }) {
   return <Badge tone={map[s] || 'slate'}>{s.replace(/_/g, ' ') || 'unknown'}</Badge>;
 }
 
+export function PayoutStatus({ payout }) {
+  if (payout.status !== 'paid') return <StatusBadge status={payout.status} />;
+  const label = payout.settlementEvidence === 'provider_confirmed'
+    ? 'Provider confirmed'
+    : payout.settlementEvidence === 'manual_recorded'
+      ? 'Manually recorded paid'
+      : 'Paid · evidence unverified';
+  return <Badge tone={payout.settlementEvidence === 'provider_confirmed' ? 'green' : 'amber'}>{label}</Badge>;
+}
+
 export function StatCard({ label, value, sublabel, icon: Icon }) {
   return (
     <Card className="group relative overflow-hidden p-5 hover:border-white/25">
@@ -189,6 +211,24 @@ export function StatCard({ label, value, sublabel, icon: Icon }) {
   );
 }
 
+function MetricInfo({ label, description, alignRight }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="group/info relative inline-flex shrink-0">
+      <button type="button" aria-label={`About ${label}`} aria-describedby={id}
+        onClick={() => setOpen((value) => !value)} onBlur={() => setOpen(false)}
+        onKeyDown={(event) => { if (event.key === 'Escape') { setOpen(false); event.currentTarget.blur(); } }}
+        className="rounded-full text-[#78877a] hover:text-[#46643f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#628052]">
+        <Info aria-hidden="true" className="h-3.5 w-3.5" />
+      </button>
+      <span id={id} role="tooltip" className={cn('pointer-events-none absolute top-full z-50 mt-2 w-60 max-w-[calc(100vw-3rem)] rounded-lg border border-[#dbe6d7] bg-white p-3 text-left text-xs font-normal leading-5 text-[#344b39] shadow-lg opacity-0 transition-opacity group-hover/info:opacity-100 group-focus-within/info:opacity-100', alignRight ? 'right-0' : 'left-0', open && 'opacity-100')}>
+        {description}
+      </span>
+    </span>
+  );
+}
+
 export function MetricStrip({ rows = [], columns = 5 }) {
   const colClass =
     columns === 4
@@ -196,7 +236,7 @@ export function MetricStrip({ rows = [], columns = 5 }) {
       : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-5';
 
   return (
-    <Card className="divide-y divide-[#3a4241] overflow-hidden">
+    <Card className="divide-y divide-[#3a4241] overflow-visible">
       {rows.map((row, rIdx) => (
         <div
           key={rIdx}
@@ -210,12 +250,13 @@ export function MetricStrip({ rows = [], columns = 5 }) {
             return (
               <div
                 key={item.label + cIdx}
-                className="group px-5 py-4 transition-colors duration-150 hover:bg-[#3a4241]/45"
+                className="group relative px-5 py-4 transition-colors duration-150 hover:z-10 hover:bg-[#3a4241]/45 focus-within:z-10"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-xs font-medium text-white/65">
-                    {item.label}
-                  </p>
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <p className="truncate text-xs font-medium text-white/65">{item.label}</p>
+                    {item.description && <MetricInfo label={item.label} description={item.description} alignRight={cIdx % 2 === 1} />}
+                  </div>
                   {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-white/60 transition-transform group-hover:scale-110" />}
                 </div>
                 <p className="mt-2 truncate text-2xl font-semibold leading-tight tracking-tight tabular-nums text-white">

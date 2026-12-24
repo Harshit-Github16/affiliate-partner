@@ -1,20 +1,23 @@
+import { getPublicAppUrl } from '@/lib/app-url';
+
 export const runtime = 'nodejs';
 
 export async function GET(req) {
   const origin = new URL(req.url).origin;
+  const fallbackOrigin = getPublicAppUrl();
 
   const sdkSource = `(function(window, document) { 'use strict';
   if (window.GrowPartner && window.GrowPartner.__initialized) return;
 
   var scriptEl = document.currentScript || document.querySelector('script[data-project-key]');
   var projectKey = scriptEl ? scriptEl.getAttribute('data-project-key') : '';
-  var apiBase = (scriptEl && scriptEl.getAttribute('data-api-base')) || '${origin}';
+  var apiBase = ((scriptEl && scriptEl.getAttribute('data-api-base')) || '${origin}').replace(/\\/+$/, '');
+  var fallbackApiBase = ((scriptEl && scriptEl.getAttribute('data-fallback-api-base')) || '${fallbackOrigin}').replace(/\\/+$/, '');
   var STORAGE_KEY = 'gp_attribution_v1';
   var VISITOR_KEY = 'gp_visitor_id_v1';
 
   function hasConsent() {
-    if (typeof window.GrowPartnerConsent === 'boolean') return window.GrowPartnerConsent;
-    return true; }
+    return window.GrowPartnerConsent === true; }
 
   function getVisitorId() {
     if (!hasConsent()) return null;
@@ -45,14 +48,24 @@ export async function GET(req) {
       var expires = payload.expiresAt ? '; expires=' + new Date(payload.expiresAt).toUTCString() : '';
       document.cookie = 'gp_ref=' + encodeURIComponent(payload.code) + expires + '; path=/; SameSite=Lax'; } catch (e) {} }
 
-  function sendJson(path, body) {
-    return fetch(apiBase + path, {
+  function postToBase(base, path, body) {
+    return fetch(base + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Project-Key': projectKey },
       body: JSON.stringify(body),
-      keepalive: true }).then(function(r) { return r.json(); }); }
+      keepalive: true }).then(function(r) {
+      if (r.status >= 500) throw new Error('HTTP_' + r.status);
+      return r.json(); }); }
+
+  function sendJson(path, body) {
+    return postToBase(apiBase, path, body).catch(function(err) {
+      if (!fallbackApiBase || fallbackApiBase === apiBase) throw err;
+      return postToBase(fallbackApiBase, path, body).then(function(res) {
+        apiBase = fallbackApiBase;
+        return res; }); }); }
 
   function captureCode(code, source, extra) {
+    if (!hasConsent()) return Promise.resolve({ success: false, reason: 'consent_required' });
     if (!projectKey || !code) return Promise.resolve({ success: false });
     var visitorId = getVisitorId();
     var dedupKey = 'gp_sent_' + source + '_' + code;
@@ -106,13 +119,26 @@ export async function GET(req) {
     version: '1.0.0',
     getAttribution: function() { return readStorage(); },
     getVisitorId: getVisitorId,
+    setConsent: function(granted) {
+      window.GrowPartnerConsent = granted === true;
+      if (window.GrowPartnerConsent) { detectUrlReferral(); return; }
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+        window.localStorage.removeItem(VISITOR_KEY);
+        for (var i = window.sessionStorage.length - 1; i >= 0; i--) {
+          var key = window.sessionStorage.key(i);
+          if (key && key.indexOf('gp_sent_') === 0) window.sessionStorage.removeItem(key); }
+        document.cookie = 'gp_ref=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax';
+      } catch (e) {} },
     validateCode: function(code) {
+      if (!hasConsent()) return Promise.resolve({ success: false, reason: 'consent_required' });
       return sendJson('/api/tracking/validate', { projectKey: projectKey, code: code }); },
     applyPromoCode: function(code, extra) {
       return captureCode(code, 'manual_promo', extra); },
     captureReferralCode: function(code, extra) {
       return captureCode(code, 'link', extra); },
     trackSignup: function(customerId, extra) {
+      if (!hasConsent()) return Promise.resolve({ success: false, reason: 'consent_required' });
       var attr = readStorage();
       var urlCode = getUrlReferralCode();
       var payload = Object.assign({}, extra || {}, {

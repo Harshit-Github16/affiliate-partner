@@ -12,7 +12,7 @@ export default function CompanyConversionsPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['company', 'conversions', page, search, status],
     queryFn: () =>
       apiRequest( `/api/companies/conversions?page=${page}&limit=20&search=${encodeURIComponent(search)}&status=${status}`
@@ -54,7 +54,9 @@ export default function CompanyConversionsPage() {
       header: 'Payable Amount',
       render: (c) => <span className="font-semibold text-slate-900">{formatCurrencyMinor(c.amountMinor, c.currency)}</span>,
     },
-    { key: 'paymentStatus', header: 'Status', render: (c) => <StatusBadge status={c.paymentStatus} /> },
+    { key: 'taxAmountMinor', header: 'GST / tax', render: (c) => c.taxAmountMinor == null ? 'Not provided' : formatCurrencyMinor(c.taxAmountMinor, c.currency) },
+    { key: 'paymentStatus', header: 'Reported payment', render: (c) => <StatusBadge status={c.paymentStatus} /> },
+    { key: 'processingStatus', header: 'Processing', render: (c) => <StatusBadge status={c.processingStatus || 'legacy_unknown'} /> },
     { key: 'occurredAt', header: 'Occurred', render: (c) => formatDateTime(c.occurredAt) },
   ];
 
@@ -63,7 +65,10 @@ export default function CompanyConversionsPage() {
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Conversions</h1>
         <p className="text-xs text-slate-500">Purchases, renewals, refunds, and cancellations received via S2S.</p>
+        <p className="mt-2 text-xs text-slate-500">Payment status is company-reported. Failed or unknown processing requires reconciliation; it does not confirm a reward was created.</p>
       </div>
+      {isError && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">Conversions could not be loaded. <button type="button" className="font-semibold underline" onClick={() => refetch()}>Try again</button></div>}
+      {!isError && (
       <DataTable
         columns={columns}
         rows={data?.items || []}
@@ -84,6 +89,7 @@ export default function CompanyConversionsPage() {
         pagination={data?.pagination}
         onPageChange={setPage}
       />
+      )}
     </div>
   );
 }

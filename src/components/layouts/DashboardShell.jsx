@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth, useBreadcrumb, useToast } from '@/components/providers/AppProviders';
-import { apiRequest } from '@/lib/api-client';
+import { apiRequest, notifyAuthChanged } from '@/lib/api-client';
 import { cn } from '@/utils/cn';
 import { Badge } from '@/components/ui';
 
@@ -45,7 +45,7 @@ export default function DashboardShell({
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { labels: breadcrumbLabels } = useBreadcrumb();
-  const { data: user, isLoading, isError } = useAuth();
+  const { data: user, isLoading, isFetching, isError } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const notifRef = useRef(null);
@@ -64,11 +64,11 @@ export default function DashboardShell({
   const { data: notifData, refetch: refetchNotifs } = useQuery({
     queryKey: ['notifications'],
     queryFn: () => apiRequest('/api/notifications'),
-    enabled: Boolean(user),
+    enabled: Boolean(user) && !isFetching && (allowedRoles.length === 0 || allowedRoles.includes(user.role)),
     refetchInterval: 45000,
   });
 
-  if (isLoading) {
+  if (isLoading || isFetching) {
     return <GrowPartnerLoader fullscreen />;
   }
 
@@ -97,6 +97,7 @@ export default function DashboardShell({
     try {
       await apiRequest('/api/auth/logout', { method: 'POST' });
       queryClient.clear();
+      notifyAuthChanged();
       router.replace('/login');
     } catch (err) {
       toast(err.message, 'error');

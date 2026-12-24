@@ -27,6 +27,7 @@ import {
   setupPartnershipConfig,
   updateCompanySettings,
 } from '@/services/company.service';
+import { approveCompanyCommission } from '@/services/commission.service';
 import { transitionPayoutStatus } from '@/services/payout.service';
 import { deleteCompanyPartnership } from '@/services/deletion.service';
 import {
@@ -88,7 +89,7 @@ export async function handleSetupPartnership(req, partnershipId) {
         companyId: user.companyId,
         partnershipId,
         password: body.password, });
-      return successResponse(result, 'Affiliate activated directly'); }
+      return successResponse(result, 'Partnership updated; unverified accounts must verify their email'); }
     if (body.status && ['active', 'paused', 'terminated'].includes(body.status) && !body.promoCode) {
       const partnership = await Partnership.findOneAndUpdate(
         { _id: partnershipId, companyId: user.companyId },
@@ -164,6 +165,15 @@ export async function handleListCompanyCommissions(req) {
     const data = await listCompanyCommissions(user.companyId, params);
     return successResponse(data, 'Commissions retrieved'); } catch (error) {
     return handleApiError(error); }
+}
+
+export async function handleApproveCompanyCommission(req, ledgerId) {
+  try {
+    const { user } = await requireAuth(req, { roles: [ROLES.COMPANY_ADMIN] });
+    const body = await req.json();
+    const entry = await approveCompanyCommission({ companyId: user.companyId, ledgerId, actor: user, evidence: body.evidence, meta: { ipAddress: getClientIp(req), userAgent: req.headers.get('user-agent') || '' } });
+    return successResponse({ id: entry._id, status: entry.status }, 'Commission approved; payment is pending');
+  } catch (error) { return handleApiError(error); }
 }
 
 export async function handleCreateCommissionRule(req) {

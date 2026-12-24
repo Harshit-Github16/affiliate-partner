@@ -1,39 +1,20 @@
 import { handleApiError, successResponse } from '@/lib/api-response';
 import { connectDB } from '@/lib/mongodb';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
-import { enqueueEmailJob } from '@/jobs/queues';
-import { CompanyRegistrationRequest } from '@/models';
+import { verifySameOrigin } from '@/middleware/auth';
+import { createPendingCompanyRequest } from '@/services/company-request-verification.service';
 import { companyRegistrationRequestSchema } from '@/validators/company-registration.validator';
 
 export const runtime = 'nodejs';
-
 export async function POST(req) {
   try {
+    verifySameOrigin(req);
     const ipAddress = getClientIp(req);
-    await checkRateLimit({
-      key: `company-registration:${ipAddress}`,
-      maxRequests: 5,
-      windowSeconds: 900,
-    });
-
+    await checkRateLimit({ key: `company-registration:${ipAddress}`, maxRequests: 5, windowSeconds: 900 });
     const parsed = companyRegistrationRequestSchema.parse(await req.json());
+    await checkRateLimit({ key: `company-registration-email:${parsed.businessEmail}`, maxRequests: 5, windowSeconds: 900 });
     await connectDB();
-
-    const request = await CompanyRegistrationRequest.create({ ...parsed, ipAddress });
-
-    await enqueueEmailJob({
-      to: process.env.EMAIL_FROM || 'support@growpartner.com',
-      subject: `[Company registration] ${parsed.companyName}`,
-      html: `<p><strong>Company:</strong> ${parsed.companyName}</p><p><strong>Contact:</strong> ${parsed.contactPerson} (${parsed.businessEmail}, ${parsed.mobile})</p><p><strong>Website:</strong> ${parsed.website}</p><p><strong>Category:</strong> ${parsed.category}</p><p>${parsed.message || ''}</p>`,
-      text: `Company: ${parsed.companyName}\nContact: ${parsed.contactPerson}\nEmail: ${parsed.businessEmail}\nMobile: ${parsed.mobile}\nWebsite: ${parsed.website}\nCategory: ${parsed.category}\n${parsed.message || ''}`,
-    });
-
-    return successResponse(
-      { requestId: String(request._id) },
-      'Registration request submitted. Our team will contact you shortly.',
-      201
-    );
-  } catch (error) {
-    return handleApiError(error);
-  }
+    const result = await createPendingCompanyRequest(parsed, ipAddress);
+    return successResponse(result, 'Verify your business email to submit your request.', 201);
+  } catch (error) { return handleApiError(error); }
 }

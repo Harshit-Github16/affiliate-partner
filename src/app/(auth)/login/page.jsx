@@ -9,7 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, Shield } from 'lucide-react';
-import { apiRequest } from '@/lib/api-client';
+import { apiRequest, notifyAuthChanged } from '@/lib/api-client';
 import { getRoleDashboardPath } from '@/lib/permissions';
 import { useToast } from '@/components/providers/AppProviders';
 import { Button, Input } from '@/components/ui';
@@ -50,7 +50,9 @@ export default function LoginPage() {
         return;
       }
 
+      queryClient.clear();
       queryClient.setQueryData(['auth', 'me'], data.user);
+      notifyAuthChanged();
       toast('Signed in successfully');
       router.replace(getRoleDashboardPath(data.user.role));
     } catch (err) {

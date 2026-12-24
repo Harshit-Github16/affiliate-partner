@@ -29,7 +29,9 @@ async function startWorker() {
 
   const emailWorker = new Worker( 'gp-email',
     async (job) => {
-      return sendEmail(job.data); },
+      const result = await sendEmail(job.data);
+      if (!result.delivered) throw new Error('Email delivery is not configured');
+      return result; },
     { connection, concurrency: 5 }
   );
 
@@ -47,6 +49,9 @@ async function startWorker() {
 
   commissionWorker.on('completed', (job, result) => {
     console.info(`[Worker] Commission maturity job ${job.id}:`, result); });
+
+  commissionWorker.on('failed', (job, err) => {
+    console.error(`[Worker] Commission maturity job ${job?.id} failed:`, err.message); });
 
   // Periodic commission maturity check every 15 minutes
   setInterval(() => {

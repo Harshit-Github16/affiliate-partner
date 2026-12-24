@@ -42,40 +42,40 @@ export default function AffiliateDashboardPage() {
           rows={[
             [
               {
-                label: 'Total Earnings',
+                label: 'Total Earnings', description: 'Sum of pending, available and paid commission credits shown on this dashboard. Amounts in payout processing are excluded.',
                 value: formatCurrencyMinor(stats?.totalEarningsMinor),
                 icon: DollarSign,
               },
               {
-                label: 'Available Balance',
+                label: 'Available Balance', description: 'Commission currently available for a payout request. It does not mean the company has paid you.',
                 value: formatCurrencyMinor(stats?.availableBalanceMinor),
                 icon: Wallet,
               },
               {
-                label: 'Pending Earnings',
+                label: 'Pending Earnings', description: 'Commission credits awaiting approval or release, including rewards locked for order review.',
                 value: formatCurrencyMinor(stats?.pendingEarningsMinor),
                 icon: Clock,
               },
               {
-                label: 'Active Partnerships',
+                label: 'Active Partnerships', description: 'Number of your company partnerships currently marked active.',
                 value: stats?.activePartnerships ?? 0,
                 icon: Briefcase,
               },
             ],
             [
-              { label: 'Total Referrals', value: stats?.totalReferrals ?? 0, icon: Users },
+              { label: 'Total Referrals', description: 'Number of customer records attributed to you or linked to your conversion events.', value: stats?.totalReferrals ?? 0, icon: Users },
               {
-                label: 'Successful Conversions',
+                label: 'Successful Conversions', description: 'Number of purchase and renewal events reported as paid by companies. This does not independently confirm gateway payment.',
                 value: stats?.successfulConversions ?? 0,
                 icon: CheckCircle2,
               },
               {
-                label: 'Conversion Rate',
+                label: 'Conversion Rate', description: 'Paid purchase and renewal events divided by total referrals, multiplied by 100. Repeat purchases can make this exceed 100%.',
                 value: `${stats?.conversionRate ?? 0}%`,
                 icon: Percent,
               },
               {
-                label: 'Paid Out',
+                label: 'Paid Out', description: 'Commission credits marked paid in the ledger. A manual payment record is not independent provider confirmation.',
                 value: formatCurrencyMinor(stats?.paidEarningsMinor),
                 icon: Activity,
               },
@@ -113,7 +113,7 @@ export default function AffiliateDashboardPage() {
               <tbody>
                 {data.recentCustomers.map((customer) => {
                   const lp = customer.latestPurchase;
-                  const cp = customer.currentPlan;
+                  const cp = customer.identitySource === 'server_asserted' ? customer.currentPlan : null;
                   const currency =
                     lp?.currency ||
                     cp?.currency ||
@@ -128,6 +128,7 @@ export default function AffiliateDashboardPage() {
                       <td className="px-6 py-4">
                         <p className="font-semibold text-[#263b2d]">{customer.name || customer.externalCustomerId}</p>
                         {customer.email && <p className="mt-1 text-[#819083]">{customer.email}</p>}
+                        {customer.identitySource !== 'server_asserted' && <p className="mt-1 text-[#8b7247]">Awaiting company verification</p>}
                       </td>
                       <td className="px-4 py-4">{customer.companyId?.name || '—'}</td>
                       <td className="px-4 py-4"><span className="inline-flex rounded-md border border-[#dbe7d7] bg-[#f4f8f1] px-2 py-1 font-mono text-[11px] font-medium text-[#496a3f]">{customer.referralCode || '—'}</span></td>

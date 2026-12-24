@@ -15,7 +15,7 @@ export default function AffiliateCustomersPage() {
 
   const columns = [
     { key: 'company', header: 'Company', render: (c) => c.companyId?.name || '—' },
-    { key: 'name', header: 'Customer', render: (c) => c.name || '—' },
+    { key: 'name', header: 'Customer', render: (c) => <div>{c.name || '—'}{c.identitySource !== 'server_asserted' && <p className="mt-1 text-xs text-[#8b7247]">Awaiting company verification</p>}</div> },
     { key: 'email', header: 'Email', render: (c) => c.email || '—' },
     { key: 'externalCustomerId', header: 'Customer Ref', render: (c) => <span className="font-mono">{c.externalCustomerId}</span> },
     { key: 'referralCode', header: 'Code Used', render: (c) => <Badge tone="indigo">{c.referralCode}</Badge> },
@@ -31,7 +31,7 @@ export default function AffiliateCustomersPage() {
             {[c.latestPurchase.plan?.id, c.latestPurchase.plan?.billingCycle].filter(Boolean).join(' · ') || formatDateTime(c.latestPurchase.occurredAt)}
           </div>
         </div>
-      ) : c.currentPlan?.name ? (
+      ) : c.identitySource === 'server_asserted' && c.currentPlan?.name ? (
         <div>
           <div className="font-medium text-slate-900">{c.currentPlan.name}</div>
           <div className="text-xs text-slate-500">{c.currentPlan.billingCycle || 'Current plan · synced from company'}</div>
@@ -43,7 +43,7 @@ export default function AffiliateCustomersPage() {
       key: 'planPrice',
       header: 'Plan Price',
       render: (c) => {
-        const val = c.latestPurchase?.originalPriceMinor ?? c.currentPlan?.originalPriceMinor ?? null;
+        const val = c.latestPurchase?.originalPriceMinor ?? (c.identitySource === 'server_asserted' ? c.currentPlan?.originalPriceMinor : null) ?? null;
         const curr = c.latestPurchase?.currency || c.currentPlan?.currency || c.companyId?.settings?.defaultCurrency;
         return val == null ? '—' : formatCurrencyMinor(val, curr);
       },
@@ -52,7 +52,7 @@ export default function AffiliateCustomersPage() {
       key: 'discount',
       header: 'Discount',
       render: (c) => {
-        const val = c.latestPurchase?.discountMinor ?? c.currentPlan?.discountMinor ?? null;
+        const val = c.latestPurchase?.discountMinor ?? (c.identitySource === 'server_asserted' ? c.currentPlan?.discountMinor : null) ?? null;
         const curr = c.latestPurchase?.currency || c.currentPlan?.currency || c.companyId?.settings?.defaultCurrency;
         return val == null ? '—' : <span className="text-emerald-700">{formatCurrencyMinor(val, curr)}</span>;
       },
@@ -61,7 +61,7 @@ export default function AffiliateCustomersPage() {
       key: 'payableAmount',
       header: 'Payable Amount',
       render: (c) => {
-        const val = c.latestPurchase ? c.latestPurchase.amountMinor : (c.currentPlan?.payableAmountMinor ?? null);
+        const val = c.latestPurchase ? c.latestPurchase.amountMinor : (c.identitySource === 'server_asserted' ? c.currentPlan?.payableAmountMinor ?? null : null);
         const curr = c.latestPurchase?.currency || c.currentPlan?.currency || c.companyId?.settings?.defaultCurrency;
         return val == null ? '—' : <span className="font-semibold text-slate-900">{formatCurrencyMinor(val, curr)}</span>;
       },

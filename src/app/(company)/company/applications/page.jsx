@@ -16,7 +16,7 @@ export default function CompanyApplicationsPage() {
   const [reviewApp, setReviewApp] = useState(null);
   const [action, setAction] = useState('approve');
   const [commissionType, setCommissionType] = useState('percentage');
-  const [commissionValueInput, setCommissionValueInput] = useState('20');
+  const [commissionValueInput, setCommissionValueInput] = useState('');
   const [promoCode, setPromoCode] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -78,6 +78,7 @@ export default function CompanyApplicationsPage() {
             onClick={() => {
               setReviewApp(a);
               setAction('approve');
+              setCommissionValueInput('');
               setPromoCode('');
               setRejectionReason(''); }}
           >
@@ -146,6 +147,8 @@ export default function CompanyApplicationsPage() {
                 label={commissionType === 'percentage' ? 'Commission (%)' : 'Fixed Amount'}
                 type="number"
                 step="0.01"
+                min="0"
+                max={commissionType === 'percentage' ? '100' : undefined}
                 required
                 value={commissionValueInput}
                 onChange={(e) => setCommissionValueInput(e.target.value)}
