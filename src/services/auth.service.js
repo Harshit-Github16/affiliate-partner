@@ -5,7 +5,7 @@ import {
 } from '@/lib/constants';
 import { createHmac, randomInt } from 'node:crypto';
 import { hashPassword, verifyPassword } from '@/lib/auth';
-import { getAppUrl } from '@/lib/app-url';
+import { getPublicAppUrl } from '@/lib/app-url';
 import {
   decryptString,
   encryptString,
@@ -93,7 +93,7 @@ export async function issueAccountInvite({ user, type, metadata = {}, subject })
   const otp = String(randomInt(0, 1000000)).padStart(6, '0');
   const tokenHash = sha256(token);
   await AuthToken.create({ tokenHash, type, userId: user._id, email: user.email, metadata: { ...metadata, otpHash: hashInviteOtp(tokenHash, otp), otpAttempts: 0 }, expiresAt: new Date(Date.now() + 30 * 60 * 1000) });
-  const appUrl = getAppUrl();
+  const appUrl = getPublicAppUrl();
   const inviteUrl = `${appUrl}/accept-invite?token=${encodeURIComponent(token)}`;
   const delivery = await enqueueEmailJob({ to: user.email, subject, text: `Open ${inviteUrl} to set your password. Your verification code is ${otp}. The link and code expire in 30 minutes.` });
   return { token, otp, delivery };
@@ -104,7 +104,7 @@ export async function issueEmailVerification(user) {
   const otp = String(randomInt(0, 1000000)).padStart(6, '0');
   await AuthToken.updateMany({ userId: user._id, type: 'email_verification', usedAt: null }, { $set: { usedAt: new Date() } });
   await AuthToken.create({ tokenHash: sha256(token), type: 'email_verification', userId: user._id, email: user.email, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), metadata: { otpHash: hashEmailOtp(user.email, otp), otpAttempts: 0, otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000) } });
-  const appUrl = getAppUrl();
+  const appUrl = getPublicAppUrl();
   const verificationUrl = `${appUrl}/verify-email`;
   const delivery = await enqueueEmailJob({ to: user.email, subject: 'Verify your GrowPartner email', text: `Your verification code is ${otp}. It expires in 10 minutes. Enter it at ${verificationUrl}`, html: `<p>Your GrowPartner verification code is <strong>${otp}</strong>. It expires in 10 minutes.</p><p><a href="${verificationUrl}">Enter verification code</a></p>` });
   if (!delivery.queued && !delivery.delivered && process.env.NODE_ENV !== 'test') console.error('[Auth] Verification email could not be delivered or queued');
@@ -265,7 +265,7 @@ export async function requestPasswordReset(email) {
     expiresAt: new Date(Date.now() + 60 * 60 * 1000),
   });
 
-  const appUrl = getAppUrl();
+  const appUrl = getPublicAppUrl();
   const resetUrl = `${appUrl}/reset-password?token=${rawToken}`;
 
   await enqueueEmailJob({

@@ -7,7 +7,7 @@ import {
 } from '@/lib/constants';
 import { hashPassword } from '@/lib/auth';
 import { generateToken, sha256 } from '@/lib/crypto';
-import { getAppUrl } from '@/lib/app-url';
+import { getPublicAppUrl } from '@/lib/app-url';
 import { ConflictError, NotFoundError, ValidationError } from '@/lib/errors';
 import { connectDB } from '@/lib/mongodb';
 import { revokeAllUserSessions } from '@/lib/session';
@@ -345,7 +345,7 @@ export async function resetCompanyAdminAccess(companyId, adminUserId, actor, met
     email: adminUser.email,
     expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), });
 
-  const appUrl = getAppUrl();
+  const appUrl = getPublicAppUrl();
   const resetUrl = `${appUrl}/reset-password?token=${rawToken}`;
   await enqueueEmailJob({
     to: adminUser.email,
