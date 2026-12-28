@@ -9,6 +9,7 @@ import GsapMotionProvider from '@/components/providers/GsapMotionProvider';
 export const metadata = {
   title: 'GrowPartner — Affiliate & Influencer Partnership Platform',
   description: 'Multi-tenant affiliate and influencer partnership management SaaS platform.',
+  icons: { icon: [{ url: '/brand/favicon.png?v=2', type: 'image/png', sizes: '64x64' }] },
 };
 
 export default function RootLayout({ children }) {

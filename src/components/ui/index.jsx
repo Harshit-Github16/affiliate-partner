@@ -211,7 +211,7 @@ export function StatCard({ label, value, sublabel, icon: Icon }) {
   );
 }
 
-function MetricInfo({ label, description, alignRight }) {
+function MetricInfo({ label, description, alignRight, columns, index }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   return (
@@ -222,7 +222,7 @@ function MetricInfo({ label, description, alignRight }) {
         className="rounded-full text-[#78877a] hover:text-[#46643f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#628052]">
         <Info aria-hidden="true" className="h-3.5 w-3.5" />
       </button>
-      <span id={id} role="tooltip" className={cn('pointer-events-none absolute top-full z-50 mt-2 w-60 max-w-[calc(100vw-3rem)] rounded-lg border border-[#dbe6d7] bg-white p-3 text-left text-xs font-normal leading-5 text-[#344b39] shadow-lg opacity-0 transition-opacity group-hover/info:opacity-100 group-focus-within/info:opacity-100', alignRight ? 'right-0' : 'left-0', open && 'opacity-100')}>
+      <span id={id} role="tooltip" className={cn('pointer-events-none absolute top-full z-50 mt-2 w-60 max-w-[calc(100vw-3rem)] rounded-lg border border-[#dbe6d7] bg-white p-3 text-left text-xs font-normal leading-5 text-[#344b39] shadow-lg opacity-0 transition-opacity group-hover/info:opacity-100 group-focus-within/info:opacity-100', alignRight ? 'right-0' : 'left-0', columns === 5 && index % 3 === 2 && 'md:right-0 md:left-auto', index === columns - 1 && 'lg:right-0 lg:left-auto', open && 'opacity-100')}>
         {description}
       </span>
     </span>
@@ -255,7 +255,7 @@ export function MetricStrip({ rows = [], columns = 5 }) {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-1.5">
                     <p className="truncate text-xs font-medium text-white/65">{item.label}</p>
-                    {item.description && <MetricInfo label={item.label} description={item.description} alignRight={cIdx % 2 === 1} />}
+                    {item.description && <MetricInfo label={item.label} description={item.description} alignRight={cIdx % 2 === 1} columns={columns} index={cIdx} />}
                   </div>
                   {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-white/60 transition-transform group-hover:scale-110" />}
                 </div>

@@ -46,31 +46,31 @@ export default function CompanyDashboardPage() {
           columns={5}
           rows={[
             [
-              { label: 'Total Affiliates', value: stats?.totalAffiliates ?? 0, icon: Users },
-              { label: 'Active Affiliates', value: stats?.activeAffiliates ?? 0, icon: CheckCircle2 },
-              { label: 'Pending Applications', value: stats?.pendingApplications ?? 0, icon: Inbox },
-              { label: 'Customers Referred', value: stats?.totalCustomers ?? 0, icon: UserCheck },
-              { label: 'Total Conversions', value: stats?.totalConversions ?? 0, icon: Activity },
+              { label: 'Total Affiliates', description: 'All affiliate partnerships associated with this company, across all partnership statuses.', value: stats?.totalAffiliates ?? 0, icon: Users },
+              { label: 'Active Affiliates', description: 'Affiliate partnerships currently marked active for this company.', value: stats?.activeAffiliates ?? 0, icon: CheckCircle2 },
+              { label: 'Pending Applications', description: 'Partner applications awaiting a decision from your company.', value: stats?.pendingApplications ?? 0, icon: Inbox },
+              { label: 'Customers Referred', description: 'Customer records attributed to this company through partner tracking.', value: stats?.totalCustomers ?? 0, icon: UserCheck },
+              { label: 'Total Conversions', description: 'Purchase and renewal events reported as paid by your company. These are not independently verified with a payment provider.', value: stats?.totalConversions ?? 0, icon: Activity },
             ],
             [
-              { label: 'Conversion Rate', value: `${stats?.conversionRate ?? 0}%`, icon: TrendingUp },
+              { label: 'Conversion Rate', description: 'Paid purchase and renewal events divided by referred customers, or tracked clicks if no customers exist. Repeat purchases can take this above 100%.', value: `${stats?.conversionRate ?? 0}%`, icon: TrendingUp },
               {
-                label: 'Total Commission',
+                label: 'Total Commission', description: 'Sum of commission credits in pending, approved, available, processing and paid statuses.',
                 value: formatCurrencyMinor(stats?.totalCommissionMinor, currency),
                 icon: DollarSign,
               },
               {
-                label: 'Pending Commission',
+                label: 'Pending Commission', description: 'Commission credits awaiting release or approval, including rewards locked for order review.',
                 value: formatCurrencyMinor(stats?.pendingCommissionMinor, currency),
                 icon: Percent,
               },
               {
-                label: 'Approved / Available',
+                label: 'Approved / Available', description: 'Commission credits in approved or available status. Payment to the partner may still be pending.',
                 value: formatCurrencyMinor(stats?.approvedCommissionMinor, currency),
                 icon: CheckCircle2,
               },
               {
-                label: 'Paid Commission',
+                label: 'Paid Commission', description: 'Commission credits marked paid in the ledger. A manual payment record is not independent provider confirmation.',
                 value: formatCurrencyMinor(stats?.paidCommissionMinor, currency),
                 icon: DollarSign,
               },

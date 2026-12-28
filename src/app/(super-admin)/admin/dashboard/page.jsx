@@ -44,28 +44,28 @@ export default function AdminDashboardPage() {
           columns={5}
           rows={[
             [
-              { label: 'Total Companies', value: stats?.totalCompanies ?? 0, icon: Building2 },
-              { label: 'Active Companies', value: stats?.activeCompanies ?? 0, icon: CheckCircle2 },
-              { label: 'Suspended Companies', value: stats?.suspendedCompanies ?? 0, icon: ShieldAlert },
-              { label: 'Total Affiliates', value: stats?.totalAffiliates ?? 0, icon: Users },
-              { label: 'Total Influencers', value: stats?.totalInfluencers ?? 0, icon: Sparkles },
+              { label: 'Total Companies', description: 'All company records on the platform, including active and suspended companies.', value: stats?.totalCompanies ?? 0, icon: Building2 },
+              { label: 'Active Companies', description: 'Company records currently marked active.', value: stats?.activeCompanies ?? 0, icon: CheckCircle2 },
+              { label: 'Suspended Companies', description: 'Company records currently marked suspended.', value: stats?.suspendedCompanies ?? 0, icon: ShieldAlert },
+              { label: 'Total Affiliates', description: 'All user accounts with the affiliate role, regardless of status.', value: stats?.totalAffiliates ?? 0, icon: Users },
+              { label: 'Total Influencers', description: 'Affiliate profiles classified as influencer or creator.', value: stats?.totalInfluencers ?? 0, icon: Sparkles },
             ],
             [
-              { label: 'Total Customers', value: stats?.totalCustomers ?? 0, icon: UserCheck },
-              { label: 'Total Conversions', value: stats?.totalConversions ?? 0, icon: Activity },
+              { label: 'Total Customers', description: 'All customer records tracked across companies.', value: stats?.totalCustomers ?? 0, icon: UserCheck },
+              { label: 'Total Conversions', description: 'Purchase and renewal events reported as paid across companies. Company reports are not independent gateway verification.', value: stats?.totalConversions ?? 0, icon: Activity },
               {
-                label: 'Commission Generated',
+                label: 'Commission Generated', description: 'Sum of purchase and renewal commission credits that are not marked reversed.',
                 value: formatCurrencyMinor(stats?.totalCommissionGeneratedMinor),
                 icon: DollarSign,
               },
               {
-                label: 'Pending Payouts',
+                label: 'Pending Payouts', description: 'Total requested amounts and count of payout requests in pending, approved or processing status.',
                 value: formatCurrencyMinor(stats?.pendingPayoutsMinor),
                 sublabel: `${stats?.pendingPayoutsCount ?? 0} requests`,
                 icon: Wallet,
               },
               {
-                label: 'Completed Payouts',
+                label: 'Completed Payouts', description: 'Total requested amounts and count of payout requests marked paid. A paid status can be manually recorded and is not always provider-confirmed.',
                 value: formatCurrencyMinor(stats?.completedPayoutsMinor),
                 sublabel: `${stats?.completedPayoutsCount ?? 0} settled`,
                 icon: CheckCircle2,
