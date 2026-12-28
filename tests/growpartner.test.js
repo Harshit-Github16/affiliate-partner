@@ -31,6 +31,12 @@ import {
   User,
 } from '@/models';
 
+import { GET as supportVisitorGet, POST as supportVisitorPost } from '@/app/api/public/support-chat/route';
+import { POST as supportEmailRoute } from '@/app/api/public/support-chat/email/route';
+import Notification from '@/models/Notification';
+import * as mailJobs from '@/jobs/queues';
+import { GET as supportAdminList } from '@/app/api/admin/support-chat/route';
+import { POST as supportAdminReply } from '@/app/api/admin/support-chat/[id]/route';
 import { POST as registerRoute } from '@/app/api/auth/register/route';
 import { POST as verifyEmailRoute } from '@/app/api/auth/verify-email/route';
 import { POST as loginRoute } from '@/app/api/auth/login/route';
@@ -1032,6 +1038,49 @@ describe('GrowPartner End-to-End Business & Security Workflows', () => {
     }).lean();
     const remainingTotal = remainingEntries.reduce((s, e) => s + e.amountMinor, 0);
     expect(remainingTotal).toBe(40000);
+  });
+
+  it('isolates visitor support sessions and restricts replies to super admins', async () => {
+    const start = await supportVisitorPost(makeJsonReq('/api/public/support-chat', 'POST', { text: 'Need partner help' }));
+    expect(start.status).toBe(200);
+    const session = start.cookies.get('gp_support_session');
+    expect(session?.httpOnly).toBe(true);
+    const sessionHeader = { cookie: `gp_support_session=${session.value}` };
+    expect(await Notification.countDocuments({ type: 'support_message', link: '/admin/support-chat' })).toBeGreaterThan(0);
+    const emailSpy = vi.spyOn(mailJobs, 'enqueueEmailJob').mockResolvedValue({ delivered: true });
+    const emailReq = (body, headers = sessionHeader) => supportEmailRoute(makeJsonReq('/api/public/support-chat/email', 'POST', body, { headers }));
+    expect((await emailReq({ action: 'send', email: 'visitor@example.test' }, {})).status).toBe(401);
+    const sendCode = await emailReq({ action: 'send', email: 'visitor@example.test' });
+    expect(sendCode.status).toBe(200);
+    const code = emailSpy.mock.calls[0][0].text.match(/\b(\d{6})\b/)[1];
+    expect((await emailReq({ action: 'verify', code: code === '000000' ? '000001' : '000000' })).status).toBe(422);
+    expect((await emailReq({ action: 'verify', code })).status).toBe(200);
+    expect((await emailReq({ action: 'verify', code })).status).toBe(422);
+    const stranger = await supportVisitorGet(makeJsonReq('/api/public/support-chat', 'GET'));
+    expect((await stranger.json()).data.conversation).toBeNull();
+    const denied = await supportAdminList(makeJsonReq('/api/admin/support-chat', 'GET', null, { cookie: affiliateCookie }));
+    expect(denied.status).toBe(403);
+    const list = await supportAdminList(makeJsonReq('/api/admin/support-chat', 'GET', null, { cookie: superCookie }));
+    const item = (await list.json()).data.items.find((entry) => entry.lastMessage === 'Need partner help');
+    expect(item).toBeTruthy();
+    const params = { params: Promise.resolve({ id: item._id }) };
+    const deniedReply = await supportAdminReply(makeJsonReq('/api/admin/support-chat/' + item._id, 'POST', { text: 'Not permitted' }, { cookie: companyACookie }), params);
+    expect(deniedReply.status).toBe(403);
+    const reply = await supportAdminReply(makeJsonReq('/api/admin/support-chat/' + item._id, 'POST', { text: 'We can help.' }, { cookie: superCookie }), params);
+    expect(reply.status).toBe(200);
+    expect((await reply.json()).data.emailNotice).toBe('sent');
+    expect(emailSpy.mock.calls[1][0].to).toBe('visitor@example.test');
+    expect(emailSpy.mock.calls[1][0].text).not.toContain('We can help.');
+    const messages = await supportVisitorGet(makeJsonReq('/api/public/support-chat', 'GET', null, { headers: sessionHeader }));
+    const conversation = (await messages.json()).data.conversation;
+    expect(conversation.messages.map((message) => message.text)).toEqual(['Need partner help', 'We can help.']);
+    expect(conversation.emailVerified).toBe(true);
+    expect(JSON.stringify(conversation)).not.toContain('visitor@example.test');
+    expect(JSON.stringify(conversation)).not.toContain('tokenHash');
+    expect((await emailReq({ action: 'remove' })).status).toBe(200);
+    emailSpy.mockRestore();
+    const crossOrigin = await supportVisitorPost(makeJsonReq('/api/public/support-chat', 'POST', { text: 'Bad origin' }, { headers: { origin: 'https://example.invalid', ...sessionHeader } }));
+    expect(crossOrigin.status).toBe(403);
   });
 
   it('attributes a first purchase from a valid affiliate coupon code', async () => {

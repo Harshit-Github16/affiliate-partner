@@ -308,6 +308,7 @@ export default function DashboardShell({
                         >
                           <p className="font-medium text-white">{n.title}</p>
                           <p className="mt-0.5 text-white/65">{n.message}</p>
+                          {typeof n.link === 'string' && n.link.startsWith('/') && !n.link.startsWith('//') && <Link href={n.link} onClick={() => setNotifOpen(false)} className="mt-1 inline-block font-medium text-white/80 underline">Open</Link>}
                         </div>
                       ))
                     )}
