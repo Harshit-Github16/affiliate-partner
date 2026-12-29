@@ -15,6 +15,7 @@ process.env.AUTH_SECRET = 'test-auth-secret-key';
 process.env.NODE_ENV = 'test';
 
 import { connectDB } from '@/lib/mongodb';
+import { getPublicAppUrl } from '@/lib/app-url';
 import { hashPassword } from '@/lib/auth';
 import { generateTotpSecret, getCurrentTotpCode, signHmacSha256, sha256 } from '@/lib/crypto';
 import { ROLES, SESSION_COOKIE_NAME, USER_STATUS } from '@/lib/constants';
@@ -249,6 +250,7 @@ describe('GrowPartner End-to-End Business & Security Workflows', () => {
     );
     const jsonA = await resA.json();
     expect(resA.status).toBe(201);
+    expect(jsonA.data.devInviteUrl).toBe(`${getPublicAppUrl()}/accept-invite?token=${jsonA.data.devInviteToken}`);
     companyAId = jsonA.data.company._id;
     companyAProjectKey = jsonA.data.apiKey.publishableKey;
     companyASecretKey = jsonA.data.rawSecretKey;

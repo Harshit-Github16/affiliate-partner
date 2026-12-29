@@ -96,7 +96,7 @@ export async function issueAccountInvite({ user, type, metadata = {}, subject })
   const appUrl = getPublicAppUrl();
   const inviteUrl = `${appUrl}/accept-invite?token=${encodeURIComponent(token)}`;
   const delivery = await enqueueEmailJob({ to: user.email, subject, text: `Open ${inviteUrl} to set your password. Your verification code is ${otp}. The link and code expire in 30 minutes.` });
-  return { token, otp, delivery };
+  return { token, otp, delivery, inviteUrl };
 }
 
 export async function issueEmailVerification(user) {

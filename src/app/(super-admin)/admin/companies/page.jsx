@@ -255,7 +255,7 @@ export default function AdminCompaniesPage() {
                   onClick={() =>
                     copyValue( 'All credentials',
                       [ `Company: ${createdResult.company.name}`, `Admin Email: ${createdResult.companyAdmin.email}`, `Publishable Key: ${createdResult.apiKey.publishableKey}`, `Secret Key: ${createdResult.rawSecretKey}`,
-                        createdResult.devInviteUrl ? `Invite URL: ${window.location.origin}${createdResult.devInviteUrl}` : '',
+                        createdResult.devInviteUrl ? `Invite URL: ${createdResult.devInviteUrl}` : '',
                       ]
                         .filter(Boolean)
                         .join('\n')
@@ -276,7 +276,7 @@ export default function AdminCompaniesPage() {
                 { label: 'Publishable Key', value: createdResult.apiKey.publishableKey, mono: true },
                 { label: 'Secret Key (save once)', value: createdResult.rawSecretKey, mono: true },
                 ...(createdResult.devInviteUrl
-                  ? [{ label: 'Invite URL', value: `${typeof window !== 'undefined' ? window.location.origin : ''}${createdResult.devInviteUrl}`, mono: true }]
+                  ? [{ label: 'Invite URL', value: createdResult.devInviteUrl, mono: true }]
                   : []),
               ].map((row) => (
                 <div

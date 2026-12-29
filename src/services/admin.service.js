@@ -174,12 +174,14 @@ export async function createCompanyWithAdmin(input, actor, meta = {}) {
     name: 'Default Production Key', });
 
   let inviteToken = null;
+  let inviteUrl = null;
   const verification = hasPassword ? await issueEmailVerification(adminUser) : null;
   let emailDelivery = verification?.delivery || null;
   let inviteOtp = null;
   if (!hasPassword) {
     const invite = await issueAccountInvite({ user: adminUser, type: 'company_admin_invite', metadata: { companyId: String(company._id) }, subject: `Welcome to GrowPartner — Set up ${company.name}` });
     inviteToken = invite.token;
+    inviteUrl = invite.inviteUrl;
     inviteOtp = invite.otp;
     emailDelivery = invite.delivery;
   }
@@ -212,7 +214,7 @@ export async function createCompanyWithAdmin(input, actor, meta = {}) {
     ...(process.env.NODE_ENV === 'test' && verification ? { testVerificationToken: verification.token, testVerificationOtp: verification.otp } : {}),
     ...(process.env.NODE_ENV === 'test' && inviteOtp ? { testInviteOtp: inviteOtp } : {}),
     ...(process.env.NODE_ENV !== 'production' && inviteToken
-      ? { devInviteToken: inviteToken, devInviteUrl: `/accept-invite?token=${inviteToken}` }
+      ? { devInviteToken: inviteToken, devInviteUrl: inviteUrl }
       : {}), };
 }
 

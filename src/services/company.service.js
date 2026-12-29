@@ -139,6 +139,7 @@ export async function directAddAffiliate({ companyId, input, actor, meta = {} })
   let profile = null;
   let isNewAccount = false;
   let inviteToken = null;
+  let inviteUrl = null;
   let inviteOtp = null;
   let inviteDelivery = null;
 
@@ -201,6 +202,7 @@ export async function directAddAffiliate({ companyId, input, actor, meta = {} })
   if (needsClaim) {
     const invite = await issueAccountInvite({ user, type: 'affiliate_invite', metadata: { companyId: String(companyId), partnershipId: String(partnership._id) }, subject: `${company.name} invited you to partner on GrowPartner` });
     inviteToken = invite.token;
+    inviteUrl = invite.inviteUrl;
     inviteOtp = invite.otp;
     inviteDelivery = invite.delivery; } else {
     await createNotification({
@@ -239,7 +241,7 @@ export async function directAddAffiliate({ companyId, input, actor, meta = {} })
       email: user.email,
       status: user.status, },
     ...(process.env.NODE_ENV !== 'production' && inviteToken
-      ? { devInviteToken: inviteToken, devInviteUrl: `/accept-invite?token=${inviteToken}` }
+      ? { devInviteToken: inviteToken, devInviteUrl: inviteUrl }
       : {}), };
 }
 
