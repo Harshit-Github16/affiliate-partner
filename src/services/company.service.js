@@ -690,6 +690,7 @@ export async function updateCompanySettings(companyId, input, actor) {
   if (input.website) company.website = input.website;
   if (input.description !== undefined) company.description = input.description;
   if (input.logoUrl !== undefined) company.logoUrl = input.logoUrl;
+  if (input.publicProfile !== undefined) company.publicProfile = input.publicProfile;
   if (input.category) company.category = input.category;
   if (input.settings) {
     company.settings = { ...company.settings.toObject(), ...input.settings }; }

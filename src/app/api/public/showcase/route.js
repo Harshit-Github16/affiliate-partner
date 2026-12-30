@@ -11,17 +11,22 @@ import {
 
 export const runtime = 'nodejs';
 
-export async function GET() {
+export async function GET(req) {
   try {
     await connectDB();
+    const pageValue = Number(new URL(req.url).searchParams.get('page') || '1');
+    const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? Math.min(pageValue, 10000) : 1;
+    const pageSize = 12;
 
-    const [companies, programs, topPartnersAgg, activeAffiliatesCount, totalConversionsCount] =
+    const [companies, totalCompanies, programs, topPartnersAgg, activeAffiliatesCount, totalConversionsCount] =
       await Promise.all([
         Company.find({ status: COMPANY_STATUS.ACTIVE, isPublic: true })
           .select('name slug website category description logoUrl settings.defaultCurrency')
-          .sort({ createdAt: -1 })
-          .limit(12)
+          .sort({ createdAt: -1, _id: -1 })
+          .skip((page - 1) * pageSize)
+          .limit(pageSize)
           .lean(),
+        Company.countDocuments({ status: COMPANY_STATUS.ACTIVE, isPublic: true }),
         CompanyProgram.find({ isActive: true, isDefault: true })
           .select('companyId commissionType commissionValue')
           .lean(),
@@ -49,8 +54,8 @@ export async function GET() {
       description: c.description,
       logoUrl: c.logoUrl || '',
       currency: c.settings?.defaultCurrency || 'INR',
-      commissionType: progMap[String(c._id)]?.commissionType || 'percentage',
-      commissionValue: progMap[String(c._id)]?.commissionValue ?? 2000, }));
+      commissionType: progMap[String(c._id)]?.commissionType ?? null,
+      commissionValue: progMap[String(c._id)]?.commissionValue ?? null, }));
 
     // Enrich top partners, and also include active affiliates if fewer conversions exist
     const topIds = topPartnersAgg.map((t) => t._id);
@@ -90,9 +95,10 @@ export async function GET() {
     return successResponse(
       {
         companies: companyCards,
+        companyPagination: { page, totalPages: Math.ceil(totalCompanies / pageSize), total: totalCompanies },
         topPartners,
         metrics: {
-          activeCompanies: companyCards.length,
+          activeCompanies: totalCompanies,
           activeAffiliates: activeAffiliatesCount,
           totalConversions: totalConversionsCount, }, }, 'Showcase data loaded'
     ); } catch (error) {

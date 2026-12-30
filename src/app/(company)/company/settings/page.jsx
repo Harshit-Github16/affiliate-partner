@@ -25,6 +25,8 @@ export default function CompanySettingsPage() {
         website: data.company.website || '',
         category: data.company.category || '',
         description: data.company.description || '',
+        publicBenefits: (data.company.publicProfile?.benefits || []).join('\n'),
+        publicPlans: (data.company.publicProfile?.plans || []).map(({ name, price, details }) => ({ name, price: price || '', details: details || '' })),
         attributionWindowDays: data.company.settings?.attributionWindowDays ?? 30,
         attributionModel: data.company.settings?.attributionModel || 'last_click',
         codePriority: data.company.settings?.codePriority || 'manual_over_link',
@@ -45,6 +47,7 @@ export default function CompanySettingsPage() {
           website: form.website,
           category: form.category,
           description: form.description,
+          publicProfile: { benefits: form.publicBenefits.split('\n').map((item) => item.trim()).filter(Boolean), plans: form.publicPlans.map(({ name, price, details }) => ({ name: name.trim(), price: price.trim(), details: details.trim() })) },
           settings: {
             attributionWindowDays: Number(form.attributionWindowDays),
             attributionModel: form.attributionModel,
@@ -145,6 +148,16 @@ export default function CompanySettingsPage() {
               value={form.taxTdsRatePct}
               onChange={(e) => setForm((s) => ({ ...s, taxTdsRatePct: e.target.value }))}
             />
+          </div>
+
+          <div className="space-y-4 border-t border-[#e3eae0] pt-5">
+            <div><h2 className="text-sm font-semibold text-[#16241f]">Public company page</h2><p className="mt-1 text-xs leading-5 text-[#68776b]">These details appear on your company page when your company is active and public. Product prices are entered manually; keep them up to date.</p></div>
+            <label htmlFor="public-description" className="block text-xs font-medium text-[#405346]">Company description</label>
+            <textarea id="public-description" rows={3} maxLength={2000} value={form.description} onChange={(e) => setForm((s) => ({ ...s, description: e.target.value }))} className="w-full rounded-lg border border-[#d6e0d2] bg-white px-3 py-2 text-sm" placeholder="Describe your company and what it offers." />
+            <label htmlFor="public-benefits" className="block text-xs font-medium text-[#405346]">Product benefits — one per line</label>
+            <textarea id="public-benefits" rows={4} value={form.publicBenefits} onChange={(e) => setForm((s) => ({ ...s, publicBenefits: e.target.value }))} className="w-full rounded-lg border border-[#d6e0d2] bg-white px-3 py-2 text-sm" placeholder="Add up to 12 benefits, one per line." />
+            <div className="flex items-center justify-between gap-3"><h3 className="text-sm font-semibold text-[#16241f]">Product plans</h3><Button type="button" size="sm" variant="secondary" disabled={form.publicPlans.length >= 12} onClick={() => setForm((s) => ({ ...s, publicPlans: [...s.publicPlans, { name: '', price: '', details: '' }] }))}>Add plan</Button></div>
+            {form.publicPlans.map((plan, index) => <div key={index} className="space-y-3 rounded-lg border border-[#dce4d8] bg-[#fafbf8] p-4"><div className="flex items-center justify-between"><p className="text-xs font-semibold text-[#405346]">Plan {index + 1}</p><button type="button" className="text-xs font-semibold text-[#8d463f] underline" onClick={() => setForm((s) => ({ ...s, publicPlans: s.publicPlans.filter((_, i) => i !== index) }))}>Remove plan {index + 1}</button></div><Input label={`Plan ${index + 1} name`} required maxLength={100} value={plan.name} onChange={(e) => setForm((s) => ({ ...s, publicPlans: s.publicPlans.map((item, i) => i === index ? { ...item, name: e.target.value } : item) }))} /><Input label={`Plan ${index + 1} price`} maxLength={100} placeholder="e.g. ₹999 / month or Contact us" value={plan.price} onChange={(e) => setForm((s) => ({ ...s, publicPlans: s.publicPlans.map((item, i) => i === index ? { ...item, price: e.target.value } : item) }))} /><Input label={`Plan ${index + 1} details`} maxLength={500} value={plan.details} onChange={(e) => setForm((s) => ({ ...s, publicPlans: s.publicPlans.map((item, i) => i === index ? { ...item, details: e.target.value } : item) }))} /></div>)}
           </div>
 
           <label className="flex items-center gap-2 text-xs">

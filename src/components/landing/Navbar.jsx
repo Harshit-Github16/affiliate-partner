@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import BrandLogo from '@/components/ui/BrandLogo';
 import { Menu, X } from 'lucide-react';
@@ -21,6 +22,8 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
+  const hrefFor = (href) => href.startsWith('#') && pathname !== '/' ? `/${href}` : href;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[#dfe5dc] bg-[#f5f5f0]/95 text-[#16241f] backdrop-blur-xl">
@@ -33,7 +36,7 @@ export default function Navbar() {
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={hrefFor(link.href)}
               className="rounded-md px-3 py-2 text-xs font-medium text-[#405347] transition-colors hover:bg-white hover:text-[#16241f]"
             >
               {link.label}
@@ -64,7 +67,7 @@ export default function Navbar() {
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
+                href={hrefFor(link.href)}
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg px-3 py-2 text-sm font-medium text-[#405347] hover:bg-white"
               >

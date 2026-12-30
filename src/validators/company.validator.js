@@ -46,6 +46,10 @@ export const updateCompanySchema = z.object({
 });
 
 export const updateCompanySettingsSchema = z.object({
+  publicProfile: z.object({
+    benefits: z.array(z.string().trim().min(1).max(180)).max(12),
+    plans: z.array(z.object({ name: z.string().trim().min(1).max(100), price: z.string().trim().max(100), details: z.string().trim().max(500) })).max(12),
+  }).optional(),
   name: z.string().trim().min(2).max(140).optional(),
   website: z.string().trim().url().optional(),
   description: z.string().trim().max(2000).optional(),

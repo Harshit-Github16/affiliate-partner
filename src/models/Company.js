@@ -18,6 +18,10 @@ const CompanySchema = new mongoose.Schema(
     category: { type: String, required: true, trim: true, index: true },
     logoUrl: { type: String, default: '' },
     description: { type: String, default: '', maxlength: 2000 },
+    publicProfile: {
+      benefits: { type: [{ type: String, trim: true, maxlength: 180 }], default: [] },
+      plans: { type: [{ name: { type: String, required: true, trim: true, maxlength: 100 }, price: { type: String, trim: true, maxlength: 100, default: '' }, details: { type: String, trim: true, maxlength: 500, default: '' } }], default: [] },
+    },
     isPublic: { type: Boolean, default: false, index: true },
     onboardingVerificationPending: { type: Boolean, default: false },
     status: {

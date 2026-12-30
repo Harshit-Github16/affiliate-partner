@@ -21,11 +21,11 @@ export default function Footer() {
           <div className="space-y-3 text-sm">
             <p className="font-semibold text-white">Platform</p>
             <ul className="space-y-2 text-white/60">
-              <li><a href="#workflow" className="transition-colors hover:text-white">Platform</a></li>
-              <li><a href="#companies" className="transition-colors hover:text-white">Partnerships</a></li>
-              <li><a href="#developers" className="transition-colors hover:text-white">For Developers</a></li>
-              <li><a href="#pricing" className="transition-colors hover:text-white">Pricing</a></li>
-              <li><a href="#safety" className="transition-colors hover:text-white">Safety Standards</a></li>
+              <li><a href="/#workflow" className="transition-colors hover:text-white">Platform</a></li>
+              <li><a href="/#companies" className="transition-colors hover:text-white">Partnerships</a></li>
+              <li><a href="/#developers" className="transition-colors hover:text-white">For Developers</a></li>
+              <li><a href="/#pricing" className="transition-colors hover:text-white">Pricing</a></li>
+              <li><a href="/#safety" className="transition-colors hover:text-white">Safety Standards</a></li>
             </ul>
           </div>
 
@@ -35,7 +35,7 @@ export default function Footer() {
               <li><Link href="/login" className="transition-colors hover:text-white">Sign In</Link></li>
               <li><Link href="/register" className="transition-colors hover:text-white">Affiliate Registration</Link></li>
               <li><Link href="/forgot-password" className="transition-colors hover:text-white">Reset Password</Link></li>
-              <li><a href="#for-companies" className="transition-colors hover:text-white">Company Onboarding</a></li>
+              <li><a href="/#for-companies" className="transition-colors hover:text-white">Company Onboarding</a></li>
             </ul>
           </div>
 
@@ -44,9 +44,9 @@ export default function Footer() {
             <ul className="space-y-2 text-white/60">
               <li><Link href="/docs" className="transition-colors hover:text-white">Documentation</Link></li>
               <li><a href="/sdk/v1.js" className="transition-colors hover:text-white">JavaScript SDK v1.js</a></li>
-              <li><a href="#steps" className="transition-colors hover:text-white">Enrollment Steps</a></li>
-              <li><a href="#faq" className="transition-colors hover:text-white">FAQ</a></li>
-              <li><a href="#for-companies" className="transition-colors hover:text-white">Contact our team</a></li>
+              <li><a href="/#steps" className="transition-colors hover:text-white">Enrollment Steps</a></li>
+              <li><a href="/#faq" className="transition-colors hover:text-white">FAQ</a></li>
+              <li><a href="/#for-companies" className="transition-colors hover:text-white">Contact our team</a></li>
             </ul>
           </div>
         </div>

@@ -32,6 +32,9 @@ import {
   User,
 } from '@/models';
 
+import { GET as publicShowcaseRoute } from '@/app/api/public/showcase/route';
+import { PATCH as updateCompanySettingsRoute } from '@/app/api/companies/settings/route';
+import { GET as publicCompanyRoute } from '@/app/api/public/companies/[slug]/route';
 import { GET as supportVisitorGet, POST as supportVisitorPost } from '@/app/api/public/support-chat/route';
 import { POST as supportEmailRoute } from '@/app/api/public/support-chat/email/route';
 import Notification from '@/models/Notification';
@@ -1083,6 +1086,56 @@ describe('GrowPartner End-to-End Business & Security Workflows', () => {
     emailSpy.mockRestore();
     const crossOrigin = await supportVisitorPost(makeJsonReq('/api/public/support-chat', 'POST', { text: 'Bad origin' }, { headers: { origin: 'https://example.invalid', ...sessionHeader } }));
     expect(crossOrigin.status).toBe(403);
+  });
+
+  it('exposes only active public company details without private data', async () => {
+    const details = { description: 'A public description', publicProfile: { benefits: ['Benefit from the company'], plans: [{ name: 'Example plan', price: '₹500 / month', details: 'Example plan details' }] } };
+    const denied = await updateCompanySettingsRoute(makeJsonReq('/api/companies/settings', 'PATCH', details, { cookie: affiliateCookie }));
+    expect(denied.status).toBe(403);
+    const saved = await updateCompanySettingsRoute(makeJsonReq('/api/companies/settings', 'PATCH', details, { cookie: companyACookie }));
+    expect(saved.status).toBe(200);
+    const company = await Company.findById(companyAId).lean();
+    const privateCompany = await Company.findById(companyBId).lean();
+    const req = makeJsonReq(`/api/public/companies/${company.slug}`, 'GET');
+    const response = await publicCompanyRoute(req, { params: Promise.resolve({ slug: company.slug }) });
+    expect(response.status).toBe(200);
+    const data = (await response.json()).data.company;
+    expect(data.name).toBe(company.name);
+    expect(data.program.name).toBeTruthy();
+    expect(data.description).toBe('A public description');
+    expect(data.benefits).toEqual(['Benefit from the company']);
+    expect(data.plans).toEqual([{ name: 'Example plan', price: '₹500 / month', details: 'Example plan details' }]);
+    expect(data.businessEmail).toBeUndefined();
+    expect(data.contactPerson).toBeUndefined();
+    expect(data.mobile).toBeUndefined();
+    const privateResponse = await publicCompanyRoute(req, { params: Promise.resolve({ slug: privateCompany.slug }) });
+    expect(privateResponse.status).toBe(404);
+    await Company.updateOne({ _id: companyAId }, { $set: { status: 'suspended' } });
+    const suspended = await publicCompanyRoute(req, { params: Promise.resolve({ slug: company.slug }) });
+    expect(suspended.status).toBe(404);
+    await Company.updateOne({ _id: companyAId }, { $set: { status: 'active' } });
+    const invalid = await publicCompanyRoute(req, { params: Promise.resolve({ slug: '$invalid' }) });
+    expect(invalid.status).toBe(404);
+  });
+
+  it('paginates public company cards without exposing private or invented terms', async () => {
+    const owner = await User.findOne({ role: ROLES.SUPER_ADMIN }).lean();
+    const examples = Array.from({ length: 13 }, (_, i) => ({ name: `Public Preview ${i}`, slug: `public-preview-${i}`, website: 'https://example.com', businessEmail: `preview${i}@example.com`, contactPerson: 'Example', mobile: '9999999999', category: 'SaaS', createdBy: owner._id, isPublic: true, status: 'active' }));
+    await Company.insertMany(examples);
+    try {
+      const first = await publicShowcaseRoute(makeJsonReq('/api/public/showcase?page=1', 'GET'));
+      const second = await publicShowcaseRoute(makeJsonReq('/api/public/showcase?page=2', 'GET'));
+      expect(first.status).toBe(200); expect(second.status).toBe(200);
+      const a = (await first.json()).data; const b = (await second.json()).data;
+      expect(a.companyPagination.total).toBeGreaterThanOrEqual(14);
+      expect(a.companyPagination.totalPages).toBeGreaterThanOrEqual(2);
+      expect(a.companies.length).toBe(12);
+      expect(b.companies.length).toBeGreaterThan(0);
+      expect(new Set([...a.companies, ...b.companies].map((c) => c.id)).size).toBe(a.companies.length + b.companies.length);
+      const example = [...a.companies, ...b.companies].find((c) => c.slug.startsWith('public-preview-'));
+      expect(example.commissionType).toBeNull(); expect(example.commissionValue).toBeNull();
+      expect(example.businessEmail).toBeUndefined();
+    } finally { await Company.deleteMany({ slug: { $in: examples.map((c) => c.slug) } }); }
   });
 
   it('attributes a first purchase from a valid affiliate coupon code', async () => {

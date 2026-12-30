@@ -20,18 +20,18 @@ const COMPANY_GUARANTEES = [
   },
   {
     icon: EyeOff,
-    title: 'Consent-First Script Execution',
-    desc: 'Browser attribution stays completely dormant until your site sets window.PartnerZeeConsent = true — respecting cookie consent rules.',
+    title: 'Consent-aware referral tracking',
+    desc: 'Browser referral storage requires the consent flag. Companies must implement and review their own consent flow.',
   },
   {
     icon: ShieldCheck,
     title: 'HMAC-SHA256 + 5-Minute Replay Guard',
-    desc: 'Every S2S conversion webhook signs the raw request body and timestamp, verified with constant-time comparison to block forged payloads.',
+    desc: 'Signed server events include a timestamp and are checked by the API. A signature does not independently verify payment.',
   },
   {
     icon: FileCheck2,
-    title: 'Idempotent & Gateway-Safe Design',
-    desc: 'PartnerZee never intercepts card details or gateway tokens; only backend-confirmed orders post once per unique eventId.',
+    title: 'Order events and retries',
+    desc: 'Signed server events use stable event IDs. Companies remain responsible for verifying orders and payment status.',
   },
 ];
 
@@ -39,17 +39,17 @@ const PARTNER_GUARANTEES = [
   {
     icon: Lock,
     title: 'AES-256-GCM Encrypted Payout Vault',
-    desc: 'Bank account numbers, IFSC, UPI IDs, and PAN numbers are encrypted at rest and masked across every screen and log.',
+    desc: 'Supported payout details are encrypted at rest. Delivery of funds depends on the company payment process.',
   },
   {
     icon: CheckCircle2,
-    title: 'Immutable Integer Commission Ledger',
-    desc: 'Every rupee is tracked in integer minor units (paise) with a locked rule snapshot — historical earnings cannot be altered retroactively.',
+    title: 'Commission records in minor units',
+    desc: 'Commission amounts use minor currency units and include a rule snapshot. Refunds can require manual reconciliation.',
   },
   {
     icon: UserCheck,
-    title: 'Tamper & Attribution Protection',
-    desc: 'Isolated company-partner records prevent cross-tenant leakage, duplicate claims, and unauthorized code changes.',
+    title: 'Company-scoped access',
+    desc: 'Partner and company access is scoped by role and company. Review permissions and integration security for your deployment.',
   },
   {
     icon: Fingerprint,
@@ -61,8 +61,8 @@ const PARTNER_GUARANTEES = [
 const INFRA_STANDARDS = [
   ['Argon2id + HTTP-Only Cookies', 'Memory-hard password hashing & revocable sessions'],
   ['Optional TOTP MFA', 'Authenticator-app protection for admin logins'],
-  ['Strict Tenant Isolation', 'Every company record scoped strictly by companyId'],
-  ['Immutable Audit Logs', 'Every approval, suspension, and payout transition logged'],
+  ['Company-scoped permissions', 'Access checks depend on role and company scope'],
+  ['Reviewable support records', 'Some financial actions are recorded; audit coverage is incomplete'],
 ];
 
 export default function SecurityTrustSection() {
@@ -85,12 +85,12 @@ export default function SecurityTrustSection() {
               id="safety-standards-title"
               className="mt-5 max-w-4xl text-3xl font-semibold leading-[1.06] tracking-[-0.045em] sm:text-5xl"
             >
-              Safe code on your website. Verified math in your ledger.
+              Clearer records for your partnership program.
             </h2>
           </div>
           <div className="space-y-4">
             <p className="text-sm leading-7 text-[#5d6e60] sm:text-base">
-              Companies need certainty before adding third-party scripts near checkout, and partners need confidence that every referral and bank detail is protected.
+              Review how referral tracking, company-reported transactions and payout records work before setting up your program.
             </p>
             <Link
               href="/docs#developers"
@@ -114,7 +114,7 @@ export default function SecurityTrustSection() {
                     For Companies &amp; Engineering Teams
                   </p>
                   <h3 className="text-xl font-semibold tracking-tight text-[#16241f]">
-                    Why our SDK &amp; webhook integration is safe
+                    Understand the integration
                   </h3>
                 </div>
               </div>
@@ -126,7 +126,7 @@ export default function SecurityTrustSection() {
                 return (
                   <div
                     key={item.title}
-                    className="rounded-lg border border-[#dce6d7] bg-white p-5 transition-colors hover:border-[#9eb994]"
+                    className="rounded-lg border border-[#dce6d7] bg-white p-5"
                   >
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#eaf2e5] text-[#1c3025]">
                       <Icon className="h-4 w-4" />
@@ -151,7 +151,7 @@ export default function SecurityTrustSection() {
                     For Affiliates &amp; Creators
                   </p>
                   <h3 className="text-xl font-semibold tracking-tight text-white">
-                    Why your earnings &amp; bank details stay protected
+                    Understand your records
                   </h3>
                 </div>
               </div>
@@ -163,7 +163,7 @@ export default function SecurityTrustSection() {
                 return (
                   <div
                     key={item.title}
-                    className="rounded-lg border border-white/15 bg-[#263e30] p-5 transition-colors hover:border-[#b9d49e]/50"
+                    className="rounded-lg border border-white/15 bg-[#263e30] p-5"
                   >
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-[#dceacb]">
                       <Icon className="h-4 w-4" />

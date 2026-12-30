@@ -1,16 +1,11 @@
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Check, CircleDollarSign, Link2, Star, UsersRound } from 'lucide-react';
+import PricingPlans from './PricingPlans';
+import { ArrowRight, ArrowUpRight, Check, CircleDollarSign, Link2, Star, UsersRound, MessageCircle, BookOpen } from 'lucide-react';
 
 const capabilities = [
   { number: '01', icon: UsersRound, title: 'Find the right partners', copy: 'Connect your brand with affiliates and creators who understand your audience.' },
   { number: '02', icon: Link2, title: 'Follow every referral', copy: 'Give partners their own links and codes, then track the activity they bring.' },
   { number: '03', icon: CircleDollarSign, title: 'Make every sale count', copy: 'Set commission terms and keep earnings and payout records in one place.' },
-];
-const plans = [
-  { name: 'Starter', price: '₹1,999', detail: 'Up to 25 active partners', description: 'For your first steps into partnerships.', number: '01' },
-  { name: 'Growth', price: '₹4,999', detail: 'Up to 100 active partners', description: 'For programs ready to grow their reach.', number: '02' },
-  { name: 'Business', price: '₹9,999', detail: 'Up to 500 active partners', description: 'For established, growing partner teams.', number: '03' },
-  { name: 'Enterprise', price: 'Custom', detail: 'For larger partner programs', description: 'For more complex partnership needs.', number: '04' },
 ];
 const questions = [
   ['What is PartnerZee?', 'PartnerZee helps companies manage affiliate and creator partnerships, while partners can discover programs and track their referrals and earnings.'],
@@ -45,7 +40,7 @@ export default function PartnershipSections() {
       </div>
     </section>
 
-    <section id="companies" className="bg-[#e9eee4] py-20 text-[#16241f] sm:py-28"><div className="gp-section-container mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-2 lg:items-center lg:gap-24"><div className="rounded-lg border border-[#cddbc8] bg-[#f7faf4] p-6 sm:p-10"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">A connected workspace</p><div className="mt-8 space-y-3">{[["01", "Company review", "Review applications and configure partner terms."], ["02", "Partner sharing", "Partners share their assigned links and codes."], ["03", "Activity records", "Follow attributed customers, company-reported events and commissions."]].map(([number, title, copy]) => <div key={number} className="flex gap-4 rounded-md border border-[#dce8d7] bg-white p-5"><span className="font-mono text-xs text-[#78906d]">{number}</span><div><p className="text-sm font-semibold">{title}</p><p className="mt-1 text-sm leading-6 text-[#66746a]">{copy}</p></div></div>)}</div></div><div data-reveal><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Made for connection</p><h2 className="mt-5 text-4xl font-semibold leading-[1.06] tracking-[-0.045em] sm:text-5xl">The right partners make all the difference.</h2><p className="mt-6 max-w-lg text-base leading-7 text-[#5c6d60]">Bring your existing partners on board or explore opportunities across companies, creators, and affiliates. Build relationships around the audiences and products that fit.</p><a href="#for-companies" className="mt-8 inline-flex items-center gap-3 border-b border-[#16241f] pb-2 text-sm font-semibold">Explore PartnerZee <ArrowUpRight className="h-4 w-4" /></a></div></div></section>
+    <section id="partnerships-overview" className="bg-[#e9eee4] py-20 text-[#16241f] sm:py-28"><div className="gp-section-container mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-2 lg:items-center lg:gap-24"><div className="rounded-lg border border-[#cddbc8] bg-[#f7faf4] p-6 sm:p-10"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">A connected workspace</p><div className="mt-8 space-y-3">{[["01", "Company review", "Review applications and configure partner terms."], ["02", "Partner sharing", "Partners share their assigned links and codes."], ["03", "Activity records", "Follow attributed customers, company-reported events and commissions."]].map(([number, title, copy]) => <div key={number} className="flex gap-4 rounded-md border border-[#dce8d7] bg-white p-5"><span className="font-mono text-xs text-[#78906d]">{number}</span><div><p className="text-sm font-semibold">{title}</p><p className="mt-1 text-sm leading-6 text-[#66746a]">{copy}</p></div></div>)}</div></div><div data-reveal><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Made for connection</p><h2 className="mt-5 text-4xl font-semibold leading-[1.06] tracking-[-0.045em] sm:text-5xl">The right partners make all the difference.</h2><p className="mt-6 max-w-lg text-base leading-7 text-[#5c6d60]">Bring your existing partners on board or explore opportunities across companies, creators, and affiliates. Build relationships around the audiences and products that fit.</p><a href="#for-companies" className="mt-8 inline-flex items-center gap-3 border-b border-[#16241f] pb-2 text-sm font-semibold">Explore PartnerZee <ArrowUpRight className="h-4 w-4" /></a></div></div></section>
 
     <section id="steps" className="bg-[#f7f8f4] py-20 text-[#16241f] sm:py-28">
       <div className="gp-section-container mx-auto max-w-[1440px]">
@@ -75,26 +70,7 @@ export default function PartnershipSections() {
 
     <section id="developers" className="bg-[#1c3025] py-20 text-white sm:py-28"><div className="gp-section-container mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-2 lg:items-center lg:gap-24"><div data-reveal><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#b9d49e]">Built for your business</p><h2 className="mt-5 text-4xl font-semibold leading-[1.06] tracking-[-0.045em] sm:text-5xl">Your program, connected to the tools you already use.</h2><p className="mt-6 max-w-lg text-base leading-7 text-white/70">Use the browser SDK to capture referral context and send company-server events for signups and transactions. Your server remains responsible for validating payment and order details.</p><a href="#for-companies" className="mt-8 inline-flex items-center gap-3 rounded-md bg-[#d9efc4] px-6 py-3.5 text-sm font-semibold text-[#1c3025] hover:bg-white">Get started <ArrowRight className="h-4 w-4" /></a><a href="/docs#developers" className="mt-4 inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold text-[#d9efc4] underline underline-offset-4 hover:text-white">Read developer documentation <ArrowRight aria-hidden="true" className="h-4 w-4" /></a></div><div className="rounded-lg border border-[#647969] bg-[#263e30] p-6 sm:p-10"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#b9d49e]">Integration overview</p><ol className="mt-8 space-y-0">{[["01", "Capture referral context", "Install the browser SDK using your publishable key."], ["02", "Validate on your server", "Check the customer, order and payment details in your own systems."], ["03", "Send signed events", "Send signup and transaction events using your server-side secret."]].map(([number, title, copy]) => <li key={number} className="flex gap-4 border-t border-white/15 py-5"><span className="font-mono text-xs text-[#b9d49e]">{number}</span><div><p className="text-sm font-semibold text-white">{title}</p><p className="mt-1 text-sm leading-6 text-white/70">{copy}</p></div></li>)}</ol><p className="border-t border-white/15 pt-5 text-xs leading-5 text-white/65">A signed company event is not independent payment-gateway verification.</p></div></div></section>
 
-    <section id="pricing" className="bg-[#f5f7f1] py-20 text-[#16241f] sm:py-28">
-      <div className="gp-section-container mx-auto max-w-[1440px]">
-        <div data-reveal className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Pricing built for progress</p><h2 className="mt-5 max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.045em] sm:text-5xl">Start where you are.<br />Grow from there.</h2><p className="mt-5 max-w-lg text-sm leading-7 text-[#66746a]">Thoughtful plans for companies at every stage of their partner journey.</p></div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#d1dfca] bg-white px-4 py-2 text-xs font-medium text-[#496252]"><span className="h-1.5 w-1.5 rounded-full bg-[#83a970]" /> Monthly company plans</span>
-        </div>
-        <div data-stagger className="mt-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {plans.map((plan) => <article key={plan.name} className={`group relative flex min-h-[410px] flex-col overflow-hidden rounded-lg border p-7 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(28,48,37,.09)] ${plan.name === 'Growth' ? 'border-[#91ae84] bg-[#eaf2e5] shadow-[0_12px_32px_rgba(49,82,43,.09)]' : 'border-[#dce4d8] bg-white'}`}>
-            <div className="flex min-h-7 items-center justify-between gap-2"><span className="text-xs font-semibold uppercase tracking-[0.15em] text-[#64845c]">{plan.name}</span>{plan.name === 'Growth' ? <span className="rounded-full bg-[#d1e4c7] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#365c35]">Recommended</span> : <span className="font-mono text-xs text-[#a1afa1]">{plan.number} / 04</span>}</div>
-            <div className="mt-8 flex items-baseline gap-1.5"><span className="text-[38px] font-semibold tracking-[-0.055em] text-[#16241f]">{plan.price}</span>{plan.price !== 'Custom' && <span className="text-sm text-[#7b897d]">/ month</span>}</div>
-            <p className="mt-3 min-h-[48px] text-sm leading-6 text-[#758278]">{plan.description}</p>
-            <div className="my-6 h-px bg-[#dce7d7]" />
-            <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-[#81947e]">Partner capacity</p>
-            <p className="mt-4 flex items-start gap-2.5 text-sm font-medium text-[#405346]"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e1eedb]"><Check className="h-3 w-3 text-[#4e7747]" /></span>{plan.detail}</p>
-            <a href="#for-companies" className={`mt-auto flex min-h-12 items-center justify-between rounded-md px-4 text-sm font-semibold transition ${plan.name === 'Growth' ? 'bg-[#1c3025] text-white hover:bg-[#3c5c41]' : 'border border-[#d6e1d2] bg-white text-[#1c3025] hover:border-[#94ad8c] hover:bg-[#f7faf5]'}`}>{plan.name === 'Enterprise' ? 'Talk to our team' : 'Request registration'} <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></a>
-          </article>)}
-        </div>
-        <p className="mt-6 text-xs leading-5 text-[#788579]">Affiliate commissions are separate. Applicable taxes and payment-provider charges, if any, are additional.</p>
-      </div>
-    </section>
+    <PricingPlans />
 
     <section id="testimonials" className="bg-white py-20 text-[#16241f] sm:py-28">
       <div className="gp-section-container mx-auto max-w-[1440px]">
@@ -123,51 +99,17 @@ export default function PartnershipSections() {
             <h2 className="mt-5 text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">Questions? Start here.</h2>
             <p className="mt-5 text-sm leading-6 text-[#66746a]">Everything you need to know to begin building better partnerships.</p>
           </div>
-          <div className="overflow-hidden rounded-xl border border-[#d4dfd0] bg-white/75 p-5 shadow-[0_12px_32px_rgba(28,48,37,0.04)]">
-            <svg
-              viewBox="0 0 420 220"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-auto w-full"
-              role="img"
-              aria-label="Partner support and verification guide"
-            >
-              <rect x="6" y="6" width="408" height="208" rx="14" fill="#F8FAF6" stroke="#DCE5D7" />
-              <circle cx="348" cy="64" r="44" fill="#E8F1E3" />
-              <circle cx="348" cy="64" r="28" fill="#DCEACB" />
-              <path
-                d="M348 48C339.163 48 332 54.447 332 62.4C332 66.85 334.24 70.82 337.76 73.44L336 82L344.2 77.6C345.42 77.86 346.7 78 348 78C356.837 78 364 71.553 364 63.6C364 55.647 356.837 48 348 48Z"
-                fill="#1C3025"
-              />
-              <circle cx="342" cy="63" r="2" fill="#DCEACB" />
-              <circle cx="348" cy="63" r="2" fill="#DCEACB" />
-              <circle cx="354" cy="63" r="2" fill="#DCEACB" />
-
-              <rect x="28" y="32" width="238" height="56" rx="10" fill="#FFFFFF" stroke="#DCE5D7" />
-              <rect x="42" y="46" width="28" height="28" rx="8" fill="#1C3025" />
-              <path d="M51 60L55 64L62 56" stroke="#D9EFC4" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-              <rect x="82" y="49" width="120" height="8" rx="4" fill="#1C3025" />
-              <rect x="82" y="64" width="152" height="6" rx="3" fill="#B5CDA7" />
-
-              <rect x="28" y="104" width="268" height="84" rx="10" fill="#FFFFFF" stroke="#DCE5D7" />
-              <rect x="44" y="120" width="96" height="8" rx="4" fill="#668C4B" />
-              <rect x="44" y="137" width="212" height="6" rx="3" fill="#CBD8C6" />
-              <rect x="44" y="150" width="180" height="6" rx="3" fill="#CBD8C6" />
-              <rect x="44" y="166" width="84" height="12" rx="6" fill="#DCEACB" />
-              <rect x="136" y="166" width="64" height="12" rx="6" fill="#EAF2E5" />
-
-              <path
-                d="M266 60H298C304.627 60 310 65.373 310 72V142C310 148.627 304.627 154 298 154H324"
-                stroke="#88A878"
-                strokeWidth="2"
-                strokeDasharray="4 4"
-              />
-              <circle cx="348" cy="154" r="24" fill="#1C3025" />
-              <path
-                d="M348 143C343.8 143 340.5 145.8 340.5 149.2H344C344 147.6 345.7 146.3 347.9 146.3C350 146.3 351.6 147.5 351.6 149.1C351.6 150.5 350.6 151.3 349 152.2C347.2 153.2 346.3 154.3 346.3 156.4V157.4H349.7V156.7C349.7 155.4 350.4 154.7 352 153.8C353.8 152.7 355.2 151.3 355.2 148.9C355.2 145.4 352.1 143 348 143ZM346.2 160.3V163.8H349.8V160.3H346.2Z"
-                fill="#D9EFC4"
-              />
-            </svg>
+          <div className="overflow-hidden rounded-xl border border-[#d8e3d4] bg-[#e6eee1] p-2 sm:p-3">
+            <div className="rounded-lg bg-[#1c3025] px-6 py-7 text-white sm:px-8 sm:py-8">
+              <div className="flex items-start justify-between gap-4">
+                <div><p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-[#b9d49e]">Here to help</p><h3 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-white">Need a little guidance?</h3><p className="mt-2 max-w-sm text-sm leading-6 text-white/70">Explore the guides or tell our team what you need help with.</p></div>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#dceacb] text-[#1c3025]"><MessageCircle className="h-5 w-5" aria-hidden="true" /></span>
+              </div>
+              <div className="mt-7 grid gap-2.5">
+                <Link href="/docs" className="flex min-h-[64px] items-center gap-3 rounded-lg border border-white/15 bg-white/[0.06] px-4 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dceacb]"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white/10 text-[#dceacb]"><BookOpen className="h-4 w-4" aria-hidden="true" /></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-white">Read the guides</span><span className="mt-1 block text-xs text-white/65">Browse documentation</span></span><ArrowUpRight className="h-4 w-4 shrink-0 text-[#dceacb]" aria-hidden="true" /></Link>
+                <a href="#book-demo" className="flex min-h-[64px] items-center gap-3 rounded-lg border border-white/15 bg-white/[0.06] px-4 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dceacb]"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white/10 text-[#dceacb]"><MessageCircle className="h-4 w-4" aria-hidden="true" /></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-white">Talk to our team</span><span className="mt-1 block text-xs text-white/65">Request a demo</span></span><ArrowUpRight className="h-4 w-4 shrink-0 text-[#dceacb]" aria-hidden="true" /></a>
+              </div>
+            </div>
           </div>
         </div>
         <div className="border-t border-[#cbd5c7]">{questions.map(([question,answer]) => <details key={question} className="group border-b border-[#cbd5c7]"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-6 text-base font-semibold [&::-webkit-details-marker]:hidden">{question}<span className="text-2xl font-light group-open:rotate-45">+</span></summary><p className="max-w-2xl pb-6 text-sm leading-7 text-[#66746a]">{answer}</p></details>)}</div>
