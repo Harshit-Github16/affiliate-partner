@@ -2,6 +2,7 @@ import Navbar from '@/components/landing/Navbar';
 import HeroSection from '@/components/landing/HeroSection';
 import BrandMarquee from '@/components/landing/BrandMarquee';
 import PartnershipSections from '@/components/landing/PartnershipSections';
+import SecurityTrustSection from '@/components/landing/SecurityTrustSection';
 import CompanyOnboardingSection from '@/components/landing/CompanyOnboardingSection';
 import Footer from '@/components/landing/Footer';
 import DemoSection from '@/components/landing/DemoSection';
@@ -14,6 +15,7 @@ export default function HomePage() {
       <HeroSection />
       <BrandMarquee />
       <PartnershipSections />
+      <SecurityTrustSection />
       <CompanyOnboardingSection />
       <DemoSection />
       <Footer />

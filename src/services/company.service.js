@@ -200,7 +200,7 @@ export async function directAddAffiliate({ companyId, input, actor, meta = {} })
     createdBy: actor._id, });
 
   if (needsClaim) {
-    const invite = await issueAccountInvite({ user, type: 'affiliate_invite', metadata: { companyId: String(companyId), partnershipId: String(partnership._id) }, subject: `${company.name} invited you to partner on GrowPartner` });
+    const invite = await issueAccountInvite({ user, type: 'affiliate_invite', metadata: { companyId: String(companyId), partnershipId: String(partnership._id) }, subject: `${company.name} invited you to partner on PartnerZee` });
     inviteToken = invite.token;
     inviteUrl = invite.inviteUrl;
     inviteOtp = invite.otp;
@@ -212,7 +212,7 @@ export async function directAddAffiliate({ companyId, input, actor, meta = {} })
       title: `New partnership with ${company.name}`,
       message: `You were added as a partner with code ${referralCode.code}.`,
       link: '/affiliate/companies', });
-    if (!isNewAccount) await enqueueEmailJob({ to: user.email, subject: 'New GrowPartner partnership', text: `${company.name} added you to its partner program. Sign in to review your partnership and referral code.` }); }
+    if (!isNewAccount) await enqueueEmailJob({ to: user.email, subject: 'New PartnerZee partnership', text: `${company.name} added you to its partner program. Sign in to review your partnership and referral code.` }); }
 
   await recordAuditLog({
     actorUserId: actor._id,
@@ -288,7 +288,7 @@ export async function reviewApplication({ companyId, applicationId, input, actor
       link: '/affiliate/applications', });
 
     const applicant = await User.findById(application.affiliateUserId).select('email').lean();
-    if (applicant?.email) await enqueueEmailJob({ to: applicant.email, subject: 'Your GrowPartner application update', text: 'Your partnership application was not approved. Sign in to view your application details.' });
+    if (applicant?.email) await enqueueEmailJob({ to: applicant.email, subject: 'Your PartnerZee application update', text: 'Your partnership application was not approved. Sign in to view your application details.' });
 
     await recordAuditLog({
       actorUserId: actor._id,
@@ -365,7 +365,7 @@ export async function reviewApplication({ companyId, applicationId, input, actor
     link: '/affiliate/companies', });
 
   const applicant = await User.findById(application.affiliateUserId).select('email').lean();
-  if (applicant?.email) await enqueueEmailJob({ to: applicant.email, subject: 'Your GrowPartner application was approved', text: hasFullSetup ? 'Your partnership application was approved. Sign in to view your referral link and promo code.' : 'Your partnership application was approved. Your company still needs to complete commission and promo code setup.' });
+  if (applicant?.email) await enqueueEmailJob({ to: applicant.email, subject: 'Your PartnerZee application was approved', text: hasFullSetup ? 'Your partnership application was approved. Sign in to view your referral link and promo code.' : 'Your partnership application was approved. Your company still needs to complete commission and promo code setup.' });
 
   await recordAuditLog({
     actorUserId: actor._id,
@@ -444,7 +444,7 @@ export async function reissueAffiliateInvite({ companyId, partnershipId }) {
     { $set: { usedAt: new Date() } }
   );
 
-  const invite = await issueAccountInvite({ user, type: 'affiliate_invite', metadata: { companyId: String(companyId), partnershipId: String(partnership._id) }, subject: 'Your GrowPartner partner invitation' });
+  const invite = await issueAccountInvite({ user, type: 'affiliate_invite', metadata: { companyId: String(companyId), partnershipId: String(partnership._id) }, subject: 'Your PartnerZee partner invitation' });
   return { claimRequired: true, email: user.email, emailDelivery: invite.delivery.delivered ? 'sent' : invite.delivery.queued ? 'queued' : 'unavailable', ...(process.env.NODE_ENV === 'test' ? { testInviteToken: invite.token, testInviteOtp: invite.otp } : {}) };
 }
 

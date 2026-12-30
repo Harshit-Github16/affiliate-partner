@@ -25,7 +25,7 @@ const CONTACT_CHANNELS = [
   {
     icon: Mail,
     label: 'Direct Email',
-    value: 'partners@growpartner.com',
+    value: 'partners@partnerzee.com',
   },
   {
     icon: MessageSquare,

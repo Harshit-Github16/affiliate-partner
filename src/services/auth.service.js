@@ -57,7 +57,7 @@ export async function registerAffiliate(input, meta = {}) {
     website: input.website || '',
   });
 
-  const verification = await issueAccountInvite({ user, type: 'affiliate_invite', subject: 'Set up your GrowPartner partner account' });
+  const verification = await issueAccountInvite({ user, type: 'affiliate_invite', subject: 'Set up your PartnerZee partner account' });
 
   await recordAuditLog({
     actorUserId: user._id,
@@ -106,7 +106,7 @@ export async function issueEmailVerification(user) {
   await AuthToken.create({ tokenHash: sha256(token), type: 'email_verification', userId: user._id, email: user.email, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), metadata: { otpHash: hashEmailOtp(user.email, otp), otpAttempts: 0, otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000) } });
   const appUrl = getPublicAppUrl();
   const verificationUrl = `${appUrl}/verify-email`;
-  const delivery = await enqueueEmailJob({ to: user.email, subject: 'Verify your GrowPartner email', text: `Your verification code is ${otp}. It expires in 10 minutes. Enter it at ${verificationUrl}`, html: `<p>Your GrowPartner verification code is <strong>${otp}</strong>. It expires in 10 minutes.</p><p><a href="${verificationUrl}">Enter verification code</a></p>` });
+  const delivery = await enqueueEmailJob({ to: user.email, subject: 'Verify your PartnerZee email', text: `Your verification code is ${otp}. It expires in 10 minutes. Enter it at ${verificationUrl}`, html: `<p>Your PartnerZee verification code is <strong>${otp}</strong>. It expires in 10 minutes.</p><p><a href="${verificationUrl}">Enter verification code</a></p>` });
   if (!delivery.queued && !delivery.delivered && process.env.NODE_ENV !== 'test') console.error('[Auth] Verification email could not be delivered or queued');
   return { token, otp, delivery };
 }
@@ -144,7 +144,7 @@ export async function resendEmailVerification(email) {
     if (existing) {
       await AuthToken.updateMany({ userId: user._id, type: existing.type, usedAt: null }, { $set: { usedAt: new Date() } });
       const { otpHash, otpAttempts, ...metadata } = existing.metadata || {};
-      await issueAccountInvite({ user, type: existing.type, metadata, subject: 'Your GrowPartner account setup' });
+      await issueAccountInvite({ user, type: existing.type, metadata, subject: 'Your PartnerZee account setup' });
     }
   }
   return { accepted: true };
@@ -270,7 +270,7 @@ export async function requestPasswordReset(email) {
 
   await enqueueEmailJob({
     to: user.email,
-    subject: 'Reset your GrowPartner password',
+    subject: 'Reset your PartnerZee password',
     html: `<p>Click to reset your password: <a href="${resetUrl}">${resetUrl}</a></p>`,
     text: `Reset your password: ${resetUrl}`,
   });
@@ -382,7 +382,7 @@ export async function setupMfa(userId) {
   user.mfaSecretEncrypted = encryptString(secret);
   await user.save();
 
-  const otpauthUrl = `otpauth://totp/GrowPartner:${encodeURIComponent(user.email)}?secret=${secret}&issuer=GrowPartner`;
+  const otpauthUrl = `otpauth://totp/PartnerZee:${encodeURIComponent(user.email)}?secret=${secret}&issuer=PartnerZee`;
   return { secret, otpauthUrl };
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowUp, MessageCircle, Send, X } from 'lucide-react';
+import { ArrowUp, MessageCircle, RefreshCw, Send, X } from 'lucide-react';
 import { apiRequest } from '@/lib/api-client';
 
 export default function ChatPreview() {
@@ -13,6 +13,7 @@ export default function ChatPreview() {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [emailCode, setEmailCode] = useState('');
@@ -26,16 +27,26 @@ export default function ChatPreview() {
     { label: 'Commissions', answer: 'Open Earnings to review commission entries. An approved commission can still be waiting for payment.', href: '/docs#transactions' },
   ];
 
+  const loadConversation = async () => {
+    setRefreshing(true);
+    try {
+      const data = await apiRequest('/api/public/support-chat');
+      setConversation(data.conversation);
+      setError('');
+    } catch {
+      setError('Could not load messages. Please try again.');
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   useEffect(() => {
     if (!open) return;
     let active = true;
-    const refresh = async () => {
-      try { const data = await apiRequest('/api/public/support-chat'); if (active) { setConversation(data.conversation); setError(''); } }
-      catch { if (active) setError('Could not load messages. Please try again.'); }
-    };
-    refresh();
-    const timer = window.setInterval(refresh, 8000);
-    return () => { active = false; window.clearInterval(timer); };
+    apiRequest('/api/public/support-chat')
+      .then((data) => { if (active) { setConversation(data.conversation); setError(''); } })
+      .catch(() => { if (active) setError('Could not load messages. Please try again.'); });
+    return () => { active = false; };
   }, [open]);
 
   async function sendMessage(event) {
@@ -94,9 +105,9 @@ export default function ChatPreview() {
 
   return <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 sm:bottom-8 sm:right-8">
     {open && <section id="chat-preview" aria-label="Support chat" className="gp-chat-preview w-[min(360px,calc(100vw-2.5rem))] overflow-hidden rounded-xl border border-[#dce6d8] bg-white text-[#16241f] shadow-[0_18px_60px_rgba(25,45,30,.18)]">
-      <div className="flex items-center gap-3 bg-[#1c3025] px-5 py-4 text-white"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#dceacb] text-xs font-bold text-[#1c3025]">GP</span><div><p className="text-sm font-semibold">GrowPartner Support</p><p className="mt-0.5 text-[11px] text-white/70">Messages are answered by our team</p></div></div>
+      <div className="flex items-center justify-between gap-3 bg-[#1c3025] px-5 py-4 text-white"><div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#dceacb] text-xs font-bold text-[#1c3025]">PZ</span><div><p className="text-sm font-semibold">PartnerZee Support</p><p className="mt-0.5 text-[11px] text-white/70">Messages are answered by our team</p></div></div>{conversation && <button type="button" onClick={loadConversation} disabled={refreshing} aria-label="Refresh messages" title="Refresh messages" className="rounded-lg p-1.5 text-white/75 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /></button>}</div>
       <div className="h-[260px] space-y-3 overflow-y-auto bg-[#f8faf7] p-4" aria-live="polite" aria-relevant="additions text">
-        <div className="w-fit max-w-[90%] rounded-xl rounded-tl-sm border border-[#e1eae0] bg-white px-4 py-3 text-sm leading-6 text-[#405346]">Hi! Welcome to GrowPartner. How can we help you today?</div>
+        <div className="w-fit max-w-[90%] rounded-xl rounded-tl-sm border border-[#e1eae0] bg-white px-4 py-3 text-sm leading-6 text-[#405346]">Hi! Welcome to PartnerZee. How can we help you today?</div>
         {!conversation && <div className="flex flex-wrap gap-2" aria-label="Quick help topics">{quickGuides.map((item) => <button type="button" key={item.label} onClick={() => setGuide(item)} className="rounded-full bg-[#e8f0e2] px-3 py-2 text-xs font-medium text-[#405d3a]">{item.label}</button>)}</div>}
         {guide && !conversation && <div className="rounded-xl border border-[#e1eae0] bg-white px-4 py-3 text-xs leading-5 text-[#405346]"><p className="mb-1 font-semibold">Quick guide · {guide.label}</p><p>{guide.answer}</p><a href={guide.href} className="mt-2 inline-block font-semibold text-[#496a3f] underline">Read the guide</a><p className="mt-2">Need more help? Send our team a message below.</p></div>}
         {(conversation?.messages || []).map((message) => <div key={message.id} className={`max-w-[90%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm leading-5 ${message.sender === 'visitor' ? 'ml-auto bg-[#e8f0e2] text-[#304b32]' : 'border border-[#e1eae0] bg-white text-[#405346]'}`}>{message.text}</div>)}

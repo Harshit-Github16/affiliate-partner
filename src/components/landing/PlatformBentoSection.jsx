@@ -62,7 +62,7 @@ export default function PlatformBentoSection() {
             <Link2 className="h-6 w-6 text-brand-600" />
             <h3 className="mt-5 text-lg font-semibold text-slate-950">Links and promo codes</h3>
             <p className="mt-2 text-sm leading-6 text-slate-600">Every partner gets trackable assets built for their channel.</p>
-            <div className="mt-6 rounded-xl border border-dashed border-brand-200 bg-brand-50/60 px-4 py-3 font-mono text-xs text-brand-700">growpartner.co/r/ARJUN20</div>
+            <div className="mt-6 rounded-xl border border-dashed border-brand-200 bg-brand-50/60 px-4 py-3 font-mono text-xs text-brand-700">partnerzee.co/r/ARJUN20</div>
           </article>
 
           <article className="gp-interactive-card rounded-lg border border-slate-200 bg-[#fdfdfd] p-7 lg:col-span-4">

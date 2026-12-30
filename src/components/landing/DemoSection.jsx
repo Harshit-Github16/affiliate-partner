@@ -26,12 +26,20 @@ export default function DemoSection() {
   }
 
   return <>
-    <section id="book-demo" className="bg-white py-20 text-[#16241f] sm:py-28">
-      <div className="gp-section-container mx-auto max-w-[1440px]">
+    <section id="book-demo" className="relative overflow-hidden bg-white py-20 text-[#16241f] sm:py-28">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center overflow-hidden"
+      >
+        <span className="w-full whitespace-nowrap text-center text-[13vw] font-bold leading-none tracking-[-0.03em] text-[#1c3025]/[0.04]">
+          PARTNERZEE
+        </span>
+      </div>
+      <div className="gp-section-container relative z-10 mx-auto max-w-[1440px]">
         <div data-reveal className="mx-auto max-w-4xl text-center">
           <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]"><CalendarDays className="h-4 w-4" /> Let's talk</p>
           <h2 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold leading-[1.07] tracking-[-0.045em] sm:text-5xl lg:text-6xl">See how better partnerships begin.</h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-[#5e7061]">Whether you're a company or a partner, we'll walk you through GrowPartner and answer your questions.</p>
+          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-[#5e7061]">Whether you're a company or a partner, we'll walk you through PartnerZee and answer your questions.</p>
           <button type="button" onClick={() => setOpen(true)} className="gp-landing-cta mt-8">Request a demo <ArrowRight className="h-4 w-4" /></button>
           <div className="mx-auto mt-14 grid max-w-2xl gap-6 border-t border-[#e1e9de] pt-8 text-left sm:grid-cols-2 sm:gap-12">
             <div className="flex gap-3"><Video className="mt-0.5 h-5 w-5 shrink-0 text-[#64845c]" /><div><h3 className="text-sm font-semibold">A personal walkthrough</h3><p className="mt-1 text-sm leading-6 text-[#687b6c]">Explore the tools that matter to your goals.</p></div></div>

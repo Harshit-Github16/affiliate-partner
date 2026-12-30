@@ -5,12 +5,12 @@ import { Card } from '@/components/ui';
 
 const TESTIMONIALS = [
   {
-    quote: 'Moving our creator program to GrowPartner eliminated manual spreadsheet payouts. Our S2S webhooks reconcile purchases, renewals, and refunds automatically.',
+    quote: 'Moving our creator program to PartnerZee eliminated manual spreadsheet payouts. Our S2S webhooks reconcile purchases, renewals, and refunds automatically.',
     author: 'Vikram Mehta',
     role: 'Growth Lead, NiftyTrader',
     initials: 'VM', },
   {
-    quote: 'Having one GrowPartner account with separate promo codes for each fintech brand makes tracking my YouTube and newsletter conversions effortless.',
+    quote: 'Having one PartnerZee account with separate promo codes for each fintech brand makes tracking my YouTube and newsletter conversions effortless.',
     author: 'Rahul Sharma',
     role: 'Finance Creator & Partner',
     initials: 'RS', },

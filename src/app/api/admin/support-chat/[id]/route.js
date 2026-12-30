@@ -32,7 +32,7 @@ export async function POST(req, { params }) {
     if (conversation.notificationEmail) {
       try {
         const url = getPublicAppUrl();
-        const delivery = await enqueueEmailJob({ to: conversation.notificationEmail, subject: 'GrowPartner support replied', text: `Our support team replied to your message. Open ${url} in the same browser and open support chat to view the reply.`, html: `<p>Our support team replied to your message.</p><p>Open GrowPartner in the same browser and open support chat to view the reply.</p>` });
+        const delivery = await enqueueEmailJob({ to: conversation.notificationEmail, subject: 'PartnerZee support replied', text: `Our support team replied to your message. Open ${url} in the same browser and open support chat to view the reply.`, html: `<p>Our support team replied to your message.</p><p>Open PartnerZee in the same browser and open support chat to view the reply.</p>` });
         emailNotice = delivery.delivered ? 'sent' : delivery.queued ? 'queued' : 'unavailable';
       } catch (error) { console.error('[Support] Email notification failed', error?.name); emailNotice = 'unavailable'; }
     }

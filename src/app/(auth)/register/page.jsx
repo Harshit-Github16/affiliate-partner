@@ -80,12 +80,12 @@ export default function RegisterPage() {
             ))}
           </div>
         </div>
-        <p className="relative z-10 text-xs text-[#7a8d7c]">GrowPartner · Better partnerships, together.</p>
+        <p className="relative z-10 text-xs text-[#7a8d7c]">PartnerZee · Better partnerships, together.</p>
       </aside>
 
       <div className="px-6 py-9 sm:px-10 sm:py-12 lg:px-14">
         <Link href="/" className="mb-8 inline-flex lg:hidden"><BrandLogo /></Link>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Join GrowPartner</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Join PartnerZee</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#16241f] sm:text-4xl">Create your partner account</h1>
         <p className="mt-3 text-sm leading-6 text-[#758278]">For affiliates, influencers and creators ready to grow with brands.</p>
 

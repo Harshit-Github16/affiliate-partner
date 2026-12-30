@@ -5,27 +5,27 @@ import { ChevronDown } from 'lucide-react';
 
 const FAQS = [
   {
-    q: 'How can an affiliate or influencer join GrowPartner?',
+    q: 'How can an affiliate or influencer join PartnerZee?',
     a: 'Click "Join as Partner" to register independently with your email and channel details. Your account activates right away so you can explore brands, apply to promote them, or accept direct company invitations.',
   },
   {
     q: 'Can one affiliate promote multiple companies with different promo codes?',
-    a: 'Yes. You keep one GrowPartner account while each company partnership maintains its own isolated commission rules, referral link, and unique promo code (e.g., RAHUL20 for Brand A and RAHULSTOCK for Brand B).',
+    a: 'Yes. You keep one PartnerZee account while each company partnership maintains its own isolated commission rules, referral link, and unique promo code (e.g., RAHUL20 for Brand A and RAHULSTOCK for Brand B).',
   },
   {
     q: 'How do companies register and integrate tracking?',
-    a: 'Companies are onboarded through the GrowPartner Super Admin to ensure vetted brand quality. Once provisioned, your Company Admin receives a Publishable Project Key for the JS SDK and Secret API Keys for HMAC-signed S2S conversion webhooks.',
+    a: 'Companies are onboarded through the PartnerZee Super Admin to ensure vetted brand quality. Once provisioned, your Company Admin receives a Publishable Project Key for the JS SDK and Secret API Keys for HMAC-signed S2S conversion webhooks.',
   },
   {
     q: 'How are refunds and partial refunds handled?',
-    a: 'When a company sends a refund or partial refund event to the S2S conversion endpoint, GrowPartner automatically posts an immutable reversal ledger entry proportional to the refunded amount.',
+    a: 'When a company sends a refund or partial refund event to the S2S conversion endpoint, PartnerZee automatically posts an immutable reversal ledger entry proportional to the refunded amount.',
   },
   {
     q: 'When and how do affiliates receive payouts?',
     a: 'Once your available commission balance reaches a company’s minimum payout threshold, you can request a payout from your Earnings dashboard. Funds are settled via Bank Transfer or UPI after company review.',
   },
   {
-    q: 'How does GrowPartner prevent self-referrals and duplicate conversions?',
+    q: 'How does PartnerZee prevent self-referrals and duplicate conversions?',
     a: 'Our tracking engine validates customer identity against affiliate accounts, locks customer attribution on first signup, verifies HMAC-SHA256 signatures with a 5-minute replay window, and enforces strict eventId idempotency.',
   },
 ];

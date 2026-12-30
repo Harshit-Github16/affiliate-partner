@@ -24,7 +24,7 @@ function getTransporter() {
 }
 
 export async function sendEmail({ to, subject, html, text }) {
-  const from = process.env.EMAIL_FROM || 'GrowPartner <noreply@growpartner.com>';
+  const from = process.env.EMAIL_FROM || 'PartnerZee <noreply@partnerzee.com>';
   const transport = getTransporter();
 
   if (!transport) {

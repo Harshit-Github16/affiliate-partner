@@ -6,7 +6,7 @@ export default function AuthLayout({ children }) {
         className="pointer-events-none fixed inset-0 flex select-none items-center justify-center overflow-hidden"
       >
         <span data-float className="w-full whitespace-nowrap text-center text-[13.5vw] font-bold leading-none tracking-[-0.03em] text-white/[0.04]">
-          GrowPartner
+          PartnerZee
         </span>
       </div>
 

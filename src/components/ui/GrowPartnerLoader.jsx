@@ -1,13 +1,13 @@
 'use client';
 
-const WORDMARK = 'GrowPartner'.split('');
+const WORDMARK = 'PartnerZee'.split('');
 
-export function GrowPartnerLoader({ fullscreen = true }) {
+export function PartnerZeeLoader({ fullscreen = true }) {
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading GrowPartner"
+      aria-label="Loading PartnerZee"
       className={
         fullscreen
           ? 'fixed inset-0 z-[200] flex items-center justify-center bg-[#f7f9f5]/95 px-6 backdrop-blur-sm'
@@ -21,7 +21,7 @@ export function GrowPartnerLoader({ fullscreen = true }) {
             key={`${char}-${index}`}
             style={{ animationDelay: `${index * 45}ms` }}
             className={`gp-loader-char inline-block ${
-              index < 4 ? 'font-medium text-[#496a3f]' : 'font-bold text-[#1c3025]'
+              index < 7 ? 'font-bold text-[#1c3025]' : 'font-bold text-[#668c4b]'
             }`}
           >
             {char}
@@ -34,3 +34,5 @@ export function GrowPartnerLoader({ fullscreen = true }) {
     </div>
   );
 }
+
+export const GrowPartnerLoader = PartnerZeeLoader;

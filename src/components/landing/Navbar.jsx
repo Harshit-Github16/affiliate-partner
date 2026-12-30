@@ -11,11 +11,12 @@ const NAV_LINKS = [
   { href: '#companies', label: 'Partnerships' },
   { href: '#steps', label: 'How it works' },
   { href: '#developers', label: 'For Developers' },
-  { href: '/docs', label: 'Docs' },
   { href: '#pricing', label: 'Pricing' },
-  { href: '#book-demo', label: 'Book a Demo' },
-  { href: '#for-companies', label: 'For Companies' },
   { href: '#faq', label: 'FAQ' },
+  { href: '#safety', label: 'Safety' },
+  { href: '#for-companies', label: 'For Companies' },
+  { href: '#book-demo', label: 'Book a Demo' },
+  { href: '/docs', label: 'Docs' },
 ];
 
 export default function Navbar() {

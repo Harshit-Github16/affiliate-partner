@@ -44,12 +44,12 @@ export default function WhyUsSection() {
     >
       <div className="gp-section-container">
         <div data-reveal className="max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">Why GrowPartner</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">Why PartnerZee</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
             Built for financial accuracy, security, and scale
           </h2>
           <p className="mt-3 text-base text-slate-600">
-            Unlike fragile link trackers, GrowPartner combines developer-grade webhook security with
+            Unlike fragile link trackers, PartnerZee combines developer-grade webhook security with
             transparent partner workflows.
           </p>
         </div>

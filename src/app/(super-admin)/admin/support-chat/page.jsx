@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { RefreshCw } from 'lucide-react';
 import { apiRequest } from '@/lib/api-client';
 import { formatDateTime } from '@/utils/format';
 import { Button } from '@/components/ui';
@@ -12,8 +13,15 @@ export default function SupportInboxPage() {
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const client = useQueryClient();
-  const list = useQuery({ queryKey: ['support', 'conversations'], queryFn: () => apiRequest('/api/admin/support-chat'), refetchInterval: 8000 });
-  const detail = useQuery({ queryKey: ['support', 'conversation', selected], queryFn: () => apiRequest(`/api/admin/support-chat/${selected}`), enabled: Boolean(selected), refetchInterval: 8000 });
+  const list = useQuery({ queryKey: ['support', 'conversations'], queryFn: () => apiRequest('/api/admin/support-chat') });
+  const detail = useQuery({ queryKey: ['support', 'conversation', selected], queryFn: () => apiRequest(`/api/admin/support-chat/${selected}`), enabled: Boolean(selected) });
+  const refreshing = list.isFetching || (Boolean(selected) && detail.isFetching);
+
+  function handleRefresh() {
+    list.refetch();
+    if (selected) detail.refetch();
+  }
+
   async function submit(event) {
     event.preventDefault();
     const text = draft.trim();
@@ -26,8 +34,15 @@ export default function SupportInboxPage() {
       await Promise.all([client.invalidateQueries({ queryKey: ['support', 'conversation', selected] }), client.invalidateQueries({ queryKey: ['support', 'conversations'] })]);
     } catch (err) { setError(err.message); } finally { setSending(false); }
   }
+
   return <div className="space-y-6">
-    <div><h1 className="text-2xl font-semibold tracking-tight">Support Inbox</h1><p className="mt-1 text-sm text-slate-500">Read and reply to messages from website visitors.</p></div>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h1 className="text-2xl font-semibold tracking-tight">Support Inbox</h1><p className="mt-1 text-sm text-slate-500">Read and reply to messages from website visitors.</p></div>
+      <Button type="button" variant="secondary" size="sm" onClick={handleRefresh} disabled={refreshing}>
+        <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+        Refresh
+      </Button>
+    </div>
     <div className="grid min-h-[520px] overflow-hidden rounded-xl border border-[#dce4d8] bg-white lg:grid-cols-[320px_1fr]">
       <aside aria-label="Conversations" className="max-h-[600px] overflow-y-auto border-b border-[#e3eae0] lg:border-b-0 lg:border-r">
         {list.isError && <p role="alert" className="p-4 text-sm text-red-700">Unable to load conversations.</p>}

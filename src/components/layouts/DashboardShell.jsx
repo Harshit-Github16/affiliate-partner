@@ -20,7 +20,7 @@ import { Badge } from '@/components/ui';
 
 function getInitials(name = '') {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'GP';
+  if (parts.length === 0) return 'PZ';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
@@ -65,7 +65,6 @@ export default function DashboardShell({
     queryKey: ['notifications'],
     queryFn: () => apiRequest('/api/notifications'),
     enabled: Boolean(user) && !isFetching && (allowedRoles.length === 0 || allowedRoles.includes(user.role)),
-    refetchInterval: 45000,
   });
 
   if (isLoading || isFetching) {
@@ -266,7 +265,11 @@ export default function DashboardShell({
             <div className="relative" ref={notifRef}>
               <button
                 type="button"
-                onClick={() => setNotifOpen((v) => !v)}
+                onClick={() => {
+                  const next = !notifOpen;
+                  setNotifOpen(next);
+                  if (next) refetchNotifs();
+                }}
                 aria-label="Notifications"
                 className="relative rounded-lg p-2 text-[#65766a] transition-colors duration-150 hover:bg-[#edf4e9] hover:text-[#36553a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#668c4b]"
               >

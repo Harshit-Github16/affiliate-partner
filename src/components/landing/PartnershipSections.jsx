@@ -13,12 +13,12 @@ const plans = [
   { name: 'Enterprise', price: 'Custom', detail: 'For larger partner programs', description: 'For more complex partnership needs.', number: '04' },
 ];
 const questions = [
-  ['What is GrowPartner?', 'GrowPartner helps companies manage affiliate and creator partnerships, while partners can discover programs and track their referrals and earnings.'],
+  ['What is PartnerZee?', 'PartnerZee helps companies manage affiliate and creator partnerships, while partners can discover programs and track their referrals and earnings.'],
   ['Who can join as a partner?', 'Affiliate marketers, influencers, creators, and publishers can register and explore available company programs.'],
   ['How do companies get started?', 'Send a company registration request for Super Admin review. After approval, a Super Admin completes the company workspace and admin account setup.'],
   ['How are commissions calculated?', 'Companies can configure fixed or percentage commission terms for partners. Earnings depend on the program terms and tracked conversions.'],
   ['How are partners paid?', 'Partners can request an available balance after adding supported payout details. The company reviews the request and can record a payment manually; a manual record is not independent proof that funds arrived. International payout execution is not yet available.'],
-  ['Does GrowPartner verify payments with a gateway?', 'Signed company events identify the company integration; they do not independently verify a gateway payment. The company must verify payment and order details on its own server.'],
+  ['Does PartnerZee verify payments with a gateway?', 'Signed company events identify the company integration; they do not independently verify a gateway payment. The company must verify payment and order details on its own server.'],
   ['What happens when an order is refunded?', 'Partial or repeated refunds and refunds linked to paid commissions require manual reconciliation. Automated handling for these cases is not yet available.'],
 ];
 const testimonials = [
@@ -33,7 +33,7 @@ const testimonials = [
   { name: 'Aditya Nair', role: 'Affiliate Marketer', quote: 'Understanding which referrals lead to conversions helps me plan my next campaign with confidence.' },
   { name: 'Meera Joshi', role: 'Marketing Lead', quote: 'A well-organised workspace makes it easier to keep partner conversations and progress moving.' },
   { name: 'Kabir Arora', role: 'Tech Publisher', quote: 'I look for partnerships that feel relevant to my readers and give me a clear way to track activity.' },
-  { name: 'Sara Khan', role: 'GrowPartner User', quote: 'Simple tools and clear information make managing day-to-day partnership work much more approachable.' },
+  { name: 'Sara Khan', role: 'PartnerZee User', quote: 'Simple tools and clear information make managing day-to-day partnership work much more approachable.' },
 ];
 
 export default function PartnershipSections() {
@@ -45,12 +45,12 @@ export default function PartnershipSections() {
       </div>
     </section>
 
-    <section id="companies" className="bg-[#e9eee4] py-20 text-[#16241f] sm:py-28"><div className="gp-section-container mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-2 lg:items-center lg:gap-24"><div className="rounded-lg border border-[#cddbc8] bg-[#f7faf4] p-6 sm:p-10"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">A connected workspace</p><div className="mt-8 space-y-3">{[["01", "Company review", "Review applications and configure partner terms."], ["02", "Partner sharing", "Partners share their assigned links and codes."], ["03", "Activity records", "Follow attributed customers, company-reported events and commissions."]].map(([number, title, copy]) => <div key={number} className="flex gap-4 rounded-md border border-[#dce8d7] bg-white p-5"><span className="font-mono text-xs text-[#78906d]">{number}</span><div><p className="text-sm font-semibold">{title}</p><p className="mt-1 text-sm leading-6 text-[#66746a]">{copy}</p></div></div>)}</div></div><div data-reveal><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Made for connection</p><h2 className="mt-5 text-4xl font-semibold leading-[1.06] tracking-[-0.045em] sm:text-5xl">The right partners make all the difference.</h2><p className="mt-6 max-w-lg text-base leading-7 text-[#5c6d60]">Bring your existing partners on board or explore opportunities across companies, creators, and affiliates. Build relationships around the audiences and products that fit.</p><a href="#for-companies" className="mt-8 inline-flex items-center gap-3 border-b border-[#16241f] pb-2 text-sm font-semibold">Explore GrowPartner <ArrowUpRight className="h-4 w-4" /></a></div></div></section>
+    <section id="companies" className="bg-[#e9eee4] py-20 text-[#16241f] sm:py-28"><div className="gp-section-container mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-2 lg:items-center lg:gap-24"><div className="rounded-lg border border-[#cddbc8] bg-[#f7faf4] p-6 sm:p-10"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">A connected workspace</p><div className="mt-8 space-y-3">{[["01", "Company review", "Review applications and configure partner terms."], ["02", "Partner sharing", "Partners share their assigned links and codes."], ["03", "Activity records", "Follow attributed customers, company-reported events and commissions."]].map(([number, title, copy]) => <div key={number} className="flex gap-4 rounded-md border border-[#dce8d7] bg-white p-5"><span className="font-mono text-xs text-[#78906d]">{number}</span><div><p className="text-sm font-semibold">{title}</p><p className="mt-1 text-sm leading-6 text-[#66746a]">{copy}</p></div></div>)}</div></div><div data-reveal><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Made for connection</p><h2 className="mt-5 text-4xl font-semibold leading-[1.06] tracking-[-0.045em] sm:text-5xl">The right partners make all the difference.</h2><p className="mt-6 max-w-lg text-base leading-7 text-[#5c6d60]">Bring your existing partners on board or explore opportunities across companies, creators, and affiliates. Build relationships around the audiences and products that fit.</p><a href="#for-companies" className="mt-8 inline-flex items-center gap-3 border-b border-[#16241f] pb-2 text-sm font-semibold">Explore PartnerZee <ArrowUpRight className="h-4 w-4" /></a></div></div></section>
 
     <section id="steps" className="bg-[#f7f8f4] py-20 text-[#16241f] sm:py-28">
       <div className="gp-section-container mx-auto max-w-[1440px]">
         <div data-reveal className="grid gap-5 lg:grid-cols-[1fr_0.55fr] lg:items-end">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">How GrowPartner works</p><h2 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.06] tracking-[-0.045em] sm:text-5xl">Two sides. One shared journey.</h2></div>
+          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">How PartnerZee works</p><h2 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.06] tracking-[-0.045em] sm:text-5xl">Two sides. One shared journey.</h2></div>
           <p className="max-w-md text-sm leading-7 text-[#617065]">From an application to a commission record, see what each person does and where to go next.</p>
         </div>
         <div className="mt-12 grid gap-4 lg:grid-cols-2">
@@ -115,7 +115,64 @@ export default function PartnershipSections() {
       </div>
     </section>
 
-    <section id="faq" className="bg-[#f0f3ed] py-20 text-[#16241f] sm:py-28"><div className="gp-section-container mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20"><div data-reveal><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Good to know</p><h2 className="mt-5 text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">Questions? Start here.</h2><p className="mt-5 text-sm leading-6 text-[#66746a]">Everything you need to know to begin building better partnerships.</p></div><div className="border-t border-[#cbd5c7]">{questions.map(([question,answer]) => <details key={question} className="group border-b border-[#cbd5c7]"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-6 text-base font-semibold [&::-webkit-details-marker]:hidden">{question}<span className="text-2xl font-light group-open:rotate-45">+</span></summary><p className="max-w-2xl pb-6 text-sm leading-7 text-[#66746a]">{answer}</p></details>)}</div></div></section>
+    <section id="faq" className="bg-[#f0f3ed] py-20 text-[#16241f] sm:py-28">
+      <div className="gp-section-container mx-auto grid max-w-[1440px] items-start gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+        <div data-reveal className="flex flex-col space-y-8">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Good to know</p>
+            <h2 className="mt-5 text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">Questions? Start here.</h2>
+            <p className="mt-5 text-sm leading-6 text-[#66746a]">Everything you need to know to begin building better partnerships.</p>
+          </div>
+          <div className="overflow-hidden rounded-xl border border-[#d4dfd0] bg-white/75 p-5 shadow-[0_12px_32px_rgba(28,48,37,0.04)]">
+            <svg
+              viewBox="0 0 420 220"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-auto w-full"
+              role="img"
+              aria-label="Partner support and verification guide"
+            >
+              <rect x="6" y="6" width="408" height="208" rx="14" fill="#F8FAF6" stroke="#DCE5D7" />
+              <circle cx="348" cy="64" r="44" fill="#E8F1E3" />
+              <circle cx="348" cy="64" r="28" fill="#DCEACB" />
+              <path
+                d="M348 48C339.163 48 332 54.447 332 62.4C332 66.85 334.24 70.82 337.76 73.44L336 82L344.2 77.6C345.42 77.86 346.7 78 348 78C356.837 78 364 71.553 364 63.6C364 55.647 356.837 48 348 48Z"
+                fill="#1C3025"
+              />
+              <circle cx="342" cy="63" r="2" fill="#DCEACB" />
+              <circle cx="348" cy="63" r="2" fill="#DCEACB" />
+              <circle cx="354" cy="63" r="2" fill="#DCEACB" />
+
+              <rect x="28" y="32" width="238" height="56" rx="10" fill="#FFFFFF" stroke="#DCE5D7" />
+              <rect x="42" y="46" width="28" height="28" rx="8" fill="#1C3025" />
+              <path d="M51 60L55 64L62 56" stroke="#D9EFC4" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              <rect x="82" y="49" width="120" height="8" rx="4" fill="#1C3025" />
+              <rect x="82" y="64" width="152" height="6" rx="3" fill="#B5CDA7" />
+
+              <rect x="28" y="104" width="268" height="84" rx="10" fill="#FFFFFF" stroke="#DCE5D7" />
+              <rect x="44" y="120" width="96" height="8" rx="4" fill="#668C4B" />
+              <rect x="44" y="137" width="212" height="6" rx="3" fill="#CBD8C6" />
+              <rect x="44" y="150" width="180" height="6" rx="3" fill="#CBD8C6" />
+              <rect x="44" y="166" width="84" height="12" rx="6" fill="#DCEACB" />
+              <rect x="136" y="166" width="64" height="12" rx="6" fill="#EAF2E5" />
+
+              <path
+                d="M266 60H298C304.627 60 310 65.373 310 72V142C310 148.627 304.627 154 298 154H324"
+                stroke="#88A878"
+                strokeWidth="2"
+                strokeDasharray="4 4"
+              />
+              <circle cx="348" cy="154" r="24" fill="#1C3025" />
+              <path
+                d="M348 143C343.8 143 340.5 145.8 340.5 149.2H344C344 147.6 345.7 146.3 347.9 146.3C350 146.3 351.6 147.5 351.6 149.1C351.6 150.5 350.6 151.3 349 152.2C347.2 153.2 346.3 154.3 346.3 156.4V157.4H349.7V156.7C349.7 155.4 350.4 154.7 352 153.8C353.8 152.7 355.2 151.3 355.2 148.9C355.2 145.4 352.1 143 348 143ZM346.2 160.3V163.8H349.8V160.3H346.2Z"
+                fill="#D9EFC4"
+              />
+            </svg>
+          </div>
+        </div>
+        <div className="border-t border-[#cbd5c7]">{questions.map(([question,answer]) => <details key={question} className="group border-b border-[#cbd5c7]"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-6 text-base font-semibold [&::-webkit-details-marker]:hidden">{question}<span className="text-2xl font-light group-open:rotate-45">+</span></summary><p className="max-w-2xl pb-6 text-sm leading-7 text-[#66746a]">{answer}</p></details>)}</div>
+      </div>
+    </section>
 
     <section className="overflow-hidden bg-[#e7efdf] py-20 text-[#16241f] sm:py-28">
       <div className="gp-section-container mx-auto max-w-[1440px]">

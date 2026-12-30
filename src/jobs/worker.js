@@ -58,7 +58,7 @@ async function startWorker() {
     maturePendingCommissions().catch((err) => {
       console.error('[Worker] Maturity sweep error:', err.message); }); }, 15 * 60 * 1000);
 
-  console.info('GrowPartner BullMQ background worker started.');
+  console.info('PartnerZee BullMQ background worker started.');
 }
 
 startWorker().catch((err) => {

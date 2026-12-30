@@ -179,7 +179,7 @@ export async function createCompanyWithAdmin(input, actor, meta = {}) {
   let emailDelivery = verification?.delivery || null;
   let inviteOtp = null;
   if (!hasPassword) {
-    const invite = await issueAccountInvite({ user: adminUser, type: 'company_admin_invite', metadata: { companyId: String(company._id) }, subject: `Welcome to GrowPartner — Set up ${company.name}` });
+    const invite = await issueAccountInvite({ user: adminUser, type: 'company_admin_invite', metadata: { companyId: String(company._id) }, subject: `Welcome to PartnerZee — Set up ${company.name}` });
     inviteToken = invite.token;
     inviteUrl = invite.inviteUrl;
     inviteOtp = invite.otp;
@@ -351,7 +351,7 @@ export async function resetCompanyAdminAccess(companyId, adminUserId, actor, met
   const resetUrl = `${appUrl}/reset-password?token=${rawToken}`;
   await enqueueEmailJob({
     to: adminUser.email,
-    subject: 'GrowPartner Company Admin Access Reset',
+    subject: 'PartnerZee Company Admin Access Reset',
     html: `<p>Your access was reset by a Super Admin. Set a new password: <a href="${resetUrl}">${resetUrl}</a></p>`,
     text: `Set a new password: ${resetUrl}`, });
 

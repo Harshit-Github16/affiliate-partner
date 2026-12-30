@@ -130,10 +130,10 @@ export async function authenticateS2SRequest(req, rawBodyText) {
     throw new ForbiddenError('Company account is not active');
   }
 
-  // Verify HMAC Signature: X-GrowPartner-Signature: t=1700000000,v1=<hex>
-  const sigHeader = req.headers.get('x-growpartner-signature');
+  // Verify HMAC Signature: X-PartnerZee-Signature (or legacy X-GrowPartner-Signature): t=1700000000,v1=<hex>
+  const sigHeader = req.headers.get('x-partnerzee-signature') || req.headers.get('x-growpartner-signature');
   if (!sigHeader) {
-    throw new UnauthorizedError('Missing X-GrowPartner-Signature header');
+    throw new UnauthorizedError('Missing X-PartnerZee-Signature header');
   }
 
   const parts = Object.fromEntries(

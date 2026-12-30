@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
           <p className="mt-5 text-sm leading-7 text-[#607063]">Reset your password and return to your partnerships, progress and opportunities.</p>
           <div className="mt-9 flex items-center gap-3 text-sm text-[#405346]"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white"><ShieldCheck className="h-4 w-4 text-[#668c4b]" /></span> A simple way back to your account</div>
         </div>
-        <p className="relative z-10 text-xs text-[#7a8d7c]">GrowPartner · Better partnerships, together.</p>
+        <p className="relative z-10 text-xs text-[#7a8d7c]">PartnerZee · Better partnerships, together.</p>
       </aside>
 
       <div className="flex items-center px-6 py-10 sm:px-12 lg:px-16">

@@ -292,7 +292,7 @@ function CompanyAffiliatesInner() {
         open={addOpen}
         onClose={() => setAddOpen(false)}
         title="Add or Invite Affiliate Partner"
-        description="Existing GrowPartner affiliates are linked immediately; new partners receive a secure claim link."
+        description="Existing PartnerZee affiliates are linked immediately; new partners receive a secure claim link."
         size="lg"
       >
         {inviteResult ? (
@@ -300,7 +300,7 @@ function CompanyAffiliatesInner() {
             <div className="space-y-1.5 rounded-xl border border-[#3a4241] bg-[#142423] p-4 text-white">
               <p className="font-semibold">
                 {inviteResult.caseType === 'linked_existing_affiliate'
-                  ? 'Existing GrowPartner Affiliate Linked!'
+                  ? 'Existing PartnerZee Affiliate Linked!'
                   : inviteResult.caseType === 'created_pending_verification'
                     ? 'Awaiting partner email verification'
                     : 'Secure Invitation Created!'}

@@ -257,7 +257,7 @@ export async function applyToCompany({ affiliateUserId, input }) {
   );
 
   await Promise.all(admins.map((admin) => enqueueEmailJob({
-    to: admin.email, subject: 'New GrowPartner partner application',
+    to: admin.email, subject: 'New PartnerZee partner application',
     text: 'A partner has applied to your program. Sign in to your company workspace and open Applications to review it.',
   })));
 

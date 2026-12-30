@@ -76,13 +76,13 @@ export default function LoginPage() {
       <aside className="gp-login-story relative hidden min-h-[620px] flex-col justify-between overflow-hidden bg-[#e8f0e2] p-12 lg:flex">
         <Link href="/" className="relative z-10 w-fit"><BrandLogo /></Link>
         <div className="relative z-10 max-w-sm"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Your partner workspace</p><h2 className="mt-5 text-5xl font-semibold leading-[1.08] tracking-[-0.05em] text-[#16241f]">Good things grow together.</h2><p className="mt-5 text-sm leading-7 text-[#607063]">A clearer way to manage your partnerships, see your progress and grow what matters.</p><div className="mt-10 space-y-3">{['Partnerships in one place', 'A clear view of your performance', 'Built for teams and creators'].map((item) => <div key={item} className="flex items-center gap-3 text-sm text-[#405346]"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white"><Check className="h-3.5 w-3.5 text-[#668c4b]" /></span>{item}</div>)}</div></div>
-        <p className="relative z-10 text-xs text-[#7a8d7c]">GrowPartner · Better partnerships, together.</p>
+        <p className="relative z-10 text-xs text-[#7a8d7c]">PartnerZee · Better partnerships, together.</p>
       </aside>
       <div className="flex items-center px-6 py-10 sm:px-12 lg:px-16">
        <div className="w-full">
         <Link href="/" className="mb-10 inline-flex lg:hidden"><BrandLogo /></Link>
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#668c4b]">Welcome back</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#16241f]">Sign in to GrowPartner</h1>
+        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#16241f]">Sign in to PartnerZee</h1>
         <p className="mb-8 mt-2 text-sm leading-6 text-[#758278]">Enter your details to continue to your workspace.</p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

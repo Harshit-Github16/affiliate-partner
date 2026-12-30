@@ -33,7 +33,7 @@ export async function POST(req) {
       const code = String(randomInt(0, 1000000)).padStart(6, '0');
       const updated = await SupportConversation.findOneAndUpdate({ tokenHash, status: 'open' }, { $set: { notificationEmail: null, pendingEmail: input.email, emailCodeHash: hash(`${token}:${code}`), emailCodeExpiresAt: new Date(Date.now() + 10 * 60 * 1000), emailCodeAttempts: 0 } });
       if (!updated) return Response.json({ success: false, message: 'Chat session not found or closed.' }, { status: 404 });
-      const delivery = await enqueueEmailJob({ to: input.email, subject: 'Verify your GrowPartner support email', text: `Your support email verification code is ${code}. It expires in 10 minutes.`, html: `<p>Your support email verification code is <strong>${code}</strong>.</p><p>It expires in 10 minutes.</p>` });
+      const delivery = await enqueueEmailJob({ to: input.email, subject: 'Verify your PartnerZee support email', text: `Your support email verification code is ${code}. It expires in 10 minutes.`, html: `<p>Your support email verification code is <strong>${code}</strong>.</p><p>It expires in 10 minutes.</p>` });
       if (!delivery.queued && !delivery.delivered && !delivery.skippedInTest) return Response.json({ success: false, message: 'Verification email could not be sent. Try again later.' }, { status: 503 });
       return successResponse({ queued: Boolean(delivery.queued) }, 'Verification email requested');
     }

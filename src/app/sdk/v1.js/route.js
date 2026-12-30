@@ -7,7 +7,7 @@ export async function GET(req) {
   const fallbackOrigin = getPublicAppUrl();
 
   const sdkSource = `(function(window, document) { 'use strict';
-  if (window.GrowPartner && window.GrowPartner.__initialized) return;
+  if ((window.PartnerZee && window.PartnerZee.__initialized) || (window.GrowPartner && window.GrowPartner.__initialized)) return;
 
   var scriptEl = document.currentScript || document.querySelector('script[data-project-key]');
   var projectKey = scriptEl ? scriptEl.getAttribute('data-project-key') : '';
@@ -17,7 +17,7 @@ export async function GET(req) {
   var VISITOR_KEY = 'gp_visitor_id_v1';
 
   function hasConsent() {
-    return window.GrowPartnerConsent === true; }
+    return window.PartnerZeeConsent === true || window.GrowPartnerConsent === true; }
 
   function getVisitorId() {
     if (!hasConsent()) return null;
@@ -100,7 +100,7 @@ export async function GET(req) {
   function getUrlReferralCode() {
     try {
       var params = new URLSearchParams(window.location.search);
-      var code = params.get('ref') || params.get('gp_ref') || params.get('referral');
+      var code = params.get('ref') || params.get('pz_ref') || params.get('gp_ref') || params.get('referral');
       return code ? String(code).trim().toUpperCase() : null;
     } catch (e) {
       return null;
@@ -114,14 +114,16 @@ export async function GET(req) {
     }
   }
 
-  window.GrowPartner = {
+  var sdkInstance = {
     __initialized: true,
     version: '1.0.0',
     getAttribution: function() { return readStorage(); },
     getVisitorId: getVisitorId,
     setConsent: function(granted) {
-      window.GrowPartnerConsent = granted === true;
-      if (window.GrowPartnerConsent) { detectUrlReferral(); return; }
+      var allow = granted === true;
+      window.PartnerZeeConsent = allow;
+      window.GrowPartnerConsent = allow;
+      if (allow) { detectUrlReferral(); return; }
       try {
         window.localStorage.removeItem(STORAGE_KEY);
         window.localStorage.removeItem(VISITOR_KEY);
@@ -147,6 +149,9 @@ export async function GET(req) {
         referralCode: attr && attr.source === 'link' ? attr.code : ((extra && extra.referralCode) || urlCode),
         manualPromoCode: attr && attr.source === 'manual_promo' ? attr.code : (extra && extra.manualPromoCode) });
       return sendJson('/api/v1/tracking/signup', payload); } };
+
+  window.PartnerZee = sdkInstance;
+  window.GrowPartner = sdkInstance;
 
   detectUrlReferral();
 })(window, document);

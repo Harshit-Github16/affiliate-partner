@@ -7,9 +7,9 @@ import AppProviders from '@/components/providers/AppProviders';
 import GsapMotionProvider from '@/components/providers/GsapMotionProvider';
 
 export const metadata = {
-  title: 'GrowPartner — Affiliate & Influencer Partnership Platform',
+  title: 'PartnerZee — Affiliate & Influencer Partnership Platform',
   description: 'Multi-tenant affiliate and influencer partnership management SaaS platform.',
-  icons: { icon: [{ url: '/brand/favicon.png?v=2', type: 'image/png', sizes: '64x64' }] },
+  icons: { icon: [{ url: '/brand/favicon.png?v=3', type: 'image/png', sizes: '64x64' }] },
 };
 
 export default function RootLayout({ children }) {

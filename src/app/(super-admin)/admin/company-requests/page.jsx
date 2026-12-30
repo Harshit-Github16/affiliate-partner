@@ -90,7 +90,7 @@ export default function AdminCompanyRequestsPage() {
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-slate-950">Company requests</h1>
         <p className="mt-1 text-xs text-slate-500">
-          Review companies that want to launch a partner program on GrowPartner.
+          Review companies that want to launch a partner program on PartnerZee.
         </p>
       </div>
 

@@ -31,8 +31,8 @@ export async function POST(req) {
       ipAddress: ip, });
 
     await enqueueEmailJob({
-      to: process.env.EMAIL_FROM || 'support@growpartner.com',
-      subject: `[GrowPartner Contact] ${parsed.inquiryType} from ${parsed.name}`,
+      to: process.env.EMAIL_FROM || 'support@partnerzee.com',
+      subject: `[PartnerZee Contact] ${parsed.inquiryType} from ${parsed.name}`,
       html: `<p><strong>From:</strong> ${parsed.name} (${parsed.email})</p><p><strong>Company:</strong> ${parsed.companyName || 'N/A'}</p><p>${parsed.message}</p>`,
       text: `From: ${parsed.name} (${parsed.email})\n${parsed.message}`, });
 

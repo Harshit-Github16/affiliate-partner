@@ -25,6 +25,7 @@ export default function Footer() {
               <li><a href="#companies" className="transition-colors hover:text-white">Partnerships</a></li>
               <li><a href="#developers" className="transition-colors hover:text-white">For Developers</a></li>
               <li><a href="#pricing" className="transition-colors hover:text-white">Pricing</a></li>
+              <li><a href="#safety" className="transition-colors hover:text-white">Safety Standards</a></li>
             </ul>
           </div>
 
@@ -51,11 +52,11 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#3a4241] pt-6 text-xs text-white/50">
-          <p>© {new Date().getFullYear()} GrowPartner. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} PartnerZee. All rights reserved.</p>
           <p>Built for better partnerships.</p>
         </div>
       </div>
-      <div aria-hidden="true" className="mt-12 w-full px-[2vw] sm:mt-16"><svg className="block h-auto w-full" viewBox="0 0 1000 125" preserveAspectRatio="xMidYMax meet"><text x="500" y="125" textAnchor="middle" textLength="1000" lengthAdjust="spacingAndGlyphs" className="fill-[#dceacb] font-bold" style={{ fontSize: '150px', letterSpacing: '-0.035em' }}>Grow Partner</text></svg></div>
+      <div aria-hidden="true" className="mt-12 w-full px-[2vw] sm:mt-16"><svg className="block h-auto w-full" viewBox="0 0 1000 125" preserveAspectRatio="xMidYMax meet"><text x="500" y="125" textAnchor="middle" textLength="1000" lengthAdjust="spacingAndGlyphs" className="fill-[#dceacb] font-bold" style={{ fontSize: '150px', letterSpacing: '-0.035em' }}>PartnerZee</text></svg></div>
     </footer>
   );
 }

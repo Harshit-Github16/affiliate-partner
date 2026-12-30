@@ -16,7 +16,7 @@ export async function createPendingCompanyRequest(input, ipAddress) {
   const id = new Types.ObjectId();
   const otp = String(randomInt(0, 1000000)).padStart(6, '0');
   const request = await CompanyRegistrationRequest.create({ ...input, _id: id, ipAddress, status: 'pending_verification', verificationOtpHash: otpHash(id, otp), verificationOtpExpiresAt: new Date(Date.now() + 10 * 60 * 1000), verificationOtpAttempts: 0 });
-  const delivery = await enqueueEmailJob({ to: request.businessEmail, subject: 'Verify your GrowPartner company request', text: `Your verification code is ${otp}. It expires in 10 minutes. Your request will only be submitted for review after verification.` });
+  const delivery = await enqueueEmailJob({ to: request.businessEmail, subject: 'Verify your PartnerZee company request', text: `Your verification code is ${otp}. It expires in 10 minutes. Your request will only be submitted for review after verification.` });
   return { requestId: String(id), emailDelivery: delivery.delivered ? 'sent' : delivery.queued ? 'queued' : 'unavailable', ...(process.env.NODE_ENV === 'test' ? { testOtp: otp } : {}) };
 }
 
@@ -28,6 +28,6 @@ export async function verifyCompanyRequest(requestId, otp) {
   if (!request) throw new ValidationError('Invalid or already used verification code');
   const admins = await User.find({ role: ROLES.SUPER_ADMIN, status: USER_STATUS.ACTIVE }).select('email').lean();
   const recipients = [...new Set([...admins.map((admin) => admin.email), process.env.ADMIN_NOTIFICATION_EMAIL].filter(Boolean))];
-  for (const to of recipients) await enqueueEmailJob({ to, subject: 'New GrowPartner company registration request', text: `Company: ${request.companyName}\nContact: ${request.contactPerson}\nEmail: ${request.businessEmail}\nMobile: ${request.mobile}\nWebsite: ${request.website}\nCategory: ${request.category}\n${request.message || ''}` });
+  for (const to of recipients) await enqueueEmailJob({ to, subject: 'New PartnerZee company registration request', text: `Company: ${request.companyName}\nContact: ${request.contactPerson}\nEmail: ${request.businessEmail}\nMobile: ${request.mobile}\nWebsite: ${request.website}\nCategory: ${request.category}\n${request.message || ''}` });
   return { verified: true };
 }

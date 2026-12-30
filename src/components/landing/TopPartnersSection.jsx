@@ -60,7 +60,7 @@ export default function TopPartnersSection({ partners = [] }) {
           </h2>
           <p className="mt-2 text-base text-slate-600">
             Creators, educators, and performance marketers driving verified conversions across
-            GrowPartner brands.
+            PartnerZee brands.
           </p>
         </div>
 
@@ -106,7 +106,7 @@ export default function TopPartnersSection({ partners = [] }) {
                   </div>
 
                   <p className="text-sm leading-relaxed text-slate-600 line-clamp-2">
-                    {p.bio || 'Verified GrowPartner creator driving qualified customer referrals.'}
+                    {p.bio || 'Verified PartnerZee creator driving qualified customer referrals.'}
                   </p>
                 </div>
 

@@ -1,8 +1,8 @@
 {
-  "name": "growpartner",
+  "name": "partnerzee",
   "version": "1.0.0",
   "private": true,
-  "description": "GrowPartner - Affiliate & Influencer Partnership Management SaaS Platform",
+  "description": "PartnerZee - Affiliate & Influencer Partnership Management SaaS Platform",
   "scripts": {
     "dev": "next dev --turbopack",
     "dev:clean": "rm -rf .next && next dev --turbopack",
